@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>夜市套圈圈</title>
+  <meta name="description" content="套什麼，拿什麼。荒謬的夜市套圈圈小遊戲（three.js 原型）。" />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="c"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div id="clock" class="pill"></div>
+      <div class="spacer"></div>
+      <div id="money" class="pill"></div>
+      <div id="rings" class="pill"></div>
+      <button id="scope-btn" class="pill icon" aria-label="望遠鏡" title="望遠鏡（按住右鍵或空白鍵）">🔭</button>
+      <button id="mute" class="pill icon" aria-label="靜音">🔊</button>
+    </div>
+    <button id="focus-chip" class="pill hidden" title="清除焦點">📍 已設焦點 <b>✕</b></button>
+    <div id="buffs"></div>
+    <div id="power">
+      <div id="power-fill"></div>
+      <div id="power-cap"></div>
+    </div>
+    <div class="hud-bottom">
+      <div id="last" class="card"></div>
+      <div id="haul" class="card"></div>
+      <div id="souvenirs" class="card"></div>
+    </div>
+    <button id="walk-l" class="walk" aria-label="往左走">◀</button>
+    <button id="walk-r" class="walk" aria-label="往右走">▶</button>
+    <div id="hint" class="hidden">按住畫面<b>往下拉</b>，放開投出 ↓<br><small>A／D 或 ◀ ▶ 左右走・按住右鍵／空白鍵（手機 🔭）開望遠鏡</small></div>
+  </div>
+
+  <div id="scope-ui" class="hidden">
+    <div class="scope-vignette"></div>
+    <div class="scope-cross"></div>
+    <div class="scope-help"><span class="desk">移動滑鼠看遠方・<b>左鍵</b>設為焦點・放開回到原視角</span><span class="mob">拖曳看遠方・<b>點一下</b>設為焦點</span></div>
+  </div>
+  <div id="pip" class="hidden"><span>落點預覽</span></div>
+  <div id="skip" class="hidden">點一下跳過 ⏩</div>
+
+  <div id="tip" class="hidden"></div>
+
+  <div id="bubble" class="hidden"></div>
+  <div id="floats"></div>
+  <div id="banner"></div>
+  <svg id="band" class="hidden"><line stroke-linecap="round" /></svg>
+
+  <div id="overlay" class="hidden"><div id="panel" class="panel"></div></div>
+
+  <noscript>這個遊戲需要 JavaScript。</noscript>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

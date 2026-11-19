@@ -80,6 +80,15 @@ const gamesBase: Omit<Game, 'title' | 'role' | 'description' | 'details' | 'tags
         ],
         thumbnailGradient: "from-cyan-700 to-slate-900",
     },
+    {
+        id: "ring-toss",
+        category: "prototype",
+        status: "Released",
+        links: [
+            { platform: 'web', url: '/play/ring-toss/index.html' }
+        ],
+        thumbnailGradient: "from-pink-600 to-amber-900",
+    },
 ];
 
 interface GameText {
@@ -151,6 +160,17 @@ const gamesText: Record<Locale, Record<string, GameText>> = {
             ],
             tags: ["2D Platformer", "Time Loop", "Puzzle", "Web Playable"],
         },
+        "ring-toss": {
+            title: "Night Market Ring Toss",
+            role: "Solo Design & Prototype",
+            description: "A 3D Taiwanese night-market ring toss where whatever you ring is yours. Drinks and souvenirs you win change how you throw, and a boss who keeps raising the stakes pushes you deeper down the stall, act by act.",
+            details: [
+                "Distance-Scaled Hand-Shake Landing Zone & Throw Traces for Correction",
+                "Walk-Along Rope with Limited Throw Angle, Telescope & Picture-in-Picture",
+                "Prize Effects (Drinks with Side Effects, Souvenirs) & Permanent Piggy-Bank Upgrades"
+            ],
+            tags: ["3D", "three.js", "Arcade", "Humor", "Web Playable"],
+        },
     },
     zh: {
         "super-real-ai": {
@@ -211,6 +231,17 @@ const gamesText: Record<Locale, Record<string, GameText>> = {
                 "致命尖刺與即時遮擋雷射陷阱"
             ],
             tags: ["2D平台解謎", "時間回溯", "原型", "網頁可玩"],
+        },
+        "ring-toss": {
+            title: "夜市套圈圈",
+            role: "獨立設計與開發",
+            description: "3D 夜市套圈圈，套到什麼就拿走什麼。套中的飲料與紀念品會改變投擲手感，老闆一關比一關刁難，帶你一路往攤位深處闖。",
+            details: [
+                "隨距離放大的手抖落點範圍＆投擲痕跡修正",
+                "沿繩左右走位＋出手角度限制、望遠鏡與子母畫面",
+                "道具效果（附副作用的飲料、紀念品）＆撲滿永久升級"
+            ],
+            tags: ["3D", "three.js", "休閒", "搞笑", "網頁可玩"],
         },
     },
 };
