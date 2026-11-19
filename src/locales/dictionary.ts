@@ -89,6 +89,15 @@ const gamesBase: Omit<Game, 'title' | 'role' | 'description' | 'details' | 'tags
         ],
         thumbnailGradient: "from-pink-600 to-amber-900",
     },
+    {
+        id: "outnumbered",
+        category: "prototype",
+        status: "Released",
+        links: [
+            { platform: 'web', url: '/play/outnumbered/index.html' }
+        ],
+        thumbnailGradient: "from-red-800 to-stone-900",
+    },
 ];
 
 interface GameText {
@@ -171,6 +180,18 @@ const gamesText: Record<Locale, Record<string, GameText>> = {
             ],
             tags: ["3D", "three.js", "Arcade", "Humor", "Web Playable"],
         },
+        "outnumbered": {
+            title: "Outnumbered: Ancient Tactics",
+            role: "Solo Design & Prototype",
+            description: "A minimalist ancient-battle sandbox: paint your troops onto the map with a brush, give them routes or ambush orders, then watch the battle play out. You are always outnumbered 1:2 to 1:4 — win by breaking the enemy's morale with terrain and tactics, across seven battles inspired by famous historical engagements.",
+            details: [
+                "Brush-Painted Deployment with Route Arrows & Ambush Orders",
+                "Momentum-Based Cavalry Charges, Spear Bracing & Stakes",
+                "Morale & Rout Cascades; Rivers, Fords, Forests, Marsh, Hills & Cliffs",
+                "Scales up to ~4,000 Units at 60 fps"
+            ],
+            tags: ["Tactics", "Simulation", "Canvas", "Web Playable"],
+        },
     },
     zh: {
         "super-real-ai": {
@@ -242,6 +263,18 @@ const gamesText: Record<Locale, Record<string, GameText>> = {
                 "道具效果（附副作用的飲料、紀念品）＆撲滿永久升級"
             ],
             tags: ["3D", "three.js", "休閒", "搞笑", "網頁可玩"],
+        },
+        "outnumbered": {
+            title: "以寡擊眾",
+            role: "獨立設計與開發",
+            description: "極簡古代戰術沙盒：用畫筆把部隊塗在地圖上，指定行軍路線或埋伏，開戰後只能看。兵力永遠只有對方的一半到四分之一——靠地形與戰術打崩敵軍士氣，七場戰役靈感來自半渡而擊、坎尼、溫泉關、背水一戰等知名戰例。",
+            details: [
+                "畫筆佈陣＋路線箭頭與埋伏指令",
+                "依速度計算的騎兵衝擊、槍兵拒馬反制",
+                "士氣與潰散連鎖；河流、渡口、森林、沼澤、高地與山壁",
+                "最多約四千人同場仍維持 60 fps"
+            ],
+            tags: ["戰術", "模擬", "原型", "網頁可玩"],
         },
     },
 };

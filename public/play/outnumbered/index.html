@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>以寡擊眾</title>
+  <meta name="description" content="用畫筆佈陣，以寡擊眾。古代戰術極簡模擬原型。" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <canvas id="c"></canvas>
+
+  <header id="top">
+    <button id="menu-btn" class="pill btn" title="選關">☰</button>
+    <div id="title"><b id="lv-name"></b><small id="lv-inspire"></small></div>
+    <div class="spacer"></div>
+    <div id="ratio" class="pill"></div>
+    <div id="budget" class="pill"></div>
+    <div id="clock" class="pill hidden"></div>
+    <div id="speed" class="hidden">
+      <button class="pill btn" data-speed="1">1×</button>
+      <button class="pill btn" data-speed="2">2×</button>
+      <button class="pill btn" data-speed="4">4×</button>
+    </div>
+    <button id="fight" class="pill btn primary">開戰 ⚔</button>
+  </header>
+  <div id="hint"></div>
+
+  <nav id="tools">
+    <div class="group">
+      <button class="tool" data-tool="cav"><i class="sw cav"></i>騎兵<small>2</small></button>
+      <button class="tool" data-tool="inf"><i class="sw inf"></i>步兵<small>1</small></button>
+      <button class="tool" data-tool="spear"><i class="sw spear"></i>槍兵<small>1</small></button>
+      <button class="tool" data-tool="archer"><i class="sw archer"></i>弓兵<small>1</small></button>
+      <button class="tool" data-tool="stake"><i class="sw stake"></i>拒馬<small>1</small></button>
+    </div>
+    <div class="group">
+      <button class="tool" data-tool="arrow">➜ 路線</button>
+      <button class="tool" data-tool="ambush">◉ 埋伏</button>
+      <button class="tool" data-tool="erase">⌫ 擦除</button>
+      <button class="tool" data-tool="pan" title="拖曳移動畫面（也可用中鍵、空白鍵＋拖曳、方向鍵）">✋ 移動</button>
+    </div>
+    <div class="group">
+      <button class="size" data-size="0" title="小筆刷（1）">•</button>
+      <button class="size" data-size="1" title="中筆刷（2）">●</button>
+      <button class="size" data-size="2" title="大筆刷（3）">⬤</button>
+      <button class="size" data-size="3" title="特大筆刷（4）">◯</button>
+      <button id="clear" class="tool" title="清空佈陣">清空</button>
+    </div>
+  </nav>
+
+  <div id="zoom">
+    <button class="pill btn" data-zoom="in" title="放大（+）">＋</button>
+    <button class="pill btn" data-zoom="out" title="縮小（−）">－</button>
+    <button class="pill btn" data-zoom="fit" title="全圖／放大切換（0）">⛶</button>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+
+  <section id="menu" class="overlay">
+    <div class="panel">
+      <h1>以寡擊眾</h1>
+      <p class="muted">選兵種，用畫筆塗出陣形，按下開戰後只能看。<br>你的兵永遠比對方少——打崩他們的士氣，而不是殺光他們。</p>
+      <div id="levels"></div>
+      <p id="scale-note" class="small"></p>
+      <details class="help">
+        <summary>操作與規則</summary>
+        <ul>
+          <li><b>塗抹</b>放置部隊；<b>右鍵拖曳</b>或擦除工具移除；1～4 調筆刷。</li>
+          <li><b>畫面</b>：滾輪或雙指縮放；中鍵、空白鍵＋拖曳、✋ 移動工具或方向鍵平移；戰鬥中直接拖曳。人數放大時鏡頭預設放大，士兵和 1× 一樣大。</li>
+          <li><b>路線</b>：從某支部隊身上拖出一條線，開戰後沿線前進再接敵。</li>
+          <li><b>埋伏</b>：點部隊切換。敵人靠近前原地不動（有路線就等觸發後再走）。</li>
+          <li>沒下指令的部隊<b>原地堅守</b>，只打靠近的敵人。</li>
+          <li><b>騎兵</b>速度越快衝擊越重，剋弓兵；正面撞上<b>槍兵</b>或<b>拒馬</b>會重挫。</li>
+          <li><b>弓兵</b>打密集慢速的陣最有效；站高地射更遠。森林可藏兵。</li>
+          <li>河流、沼澤又慢又不利；側面、背後挨打士氣掉更快，崩潰會連鎖。</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <section id="result" class="overlay hidden">
+    <div class="panel">
+      <h1 id="res-title"></h1>
+      <p id="res-body"></p>
+      <div class="row">
+        <button id="res-redeploy" class="pill btn primary">重新佈陣</button>
+        <button id="res-menu" class="pill btn">選關</button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
