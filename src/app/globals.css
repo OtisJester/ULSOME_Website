@@ -29,27 +29,38 @@
   --color-secondary: var(--secondary);
   --color-accent: var(--accent);
 
-  --font-heading: var(--font-heading);
-  --font-mono: var(--font-mono);
+  /* Stacks are defined on body, where next/font sets its variables */
+  --font-heading: var(--heading-stack);
+  --font-sans: var(--sans-stack);
+  --font-mono: var(--mono-stack);
 }
 
 body {
+  /* Latin display in Playfair, CJK falls through to Noto Serif TC */
+  --heading-stack: var(--font-playfair), var(--font-serif-tc), serif;
+  /* Reading text: Inter for Latin, Noto Sans TC for CJK */
+  --sans-stack: var(--font-inter), var(--font-sans-tc), system-ui, sans-serif;
+  /* Mono is for small labels only */
+  --mono-stack: var(--font-space-mono), ui-monospace, monospace;
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-mono);
-  /* Set default to Mono for technical feel */
+  font-family: var(--sans-stack);
   overflow-x: hidden;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: var(--font-heading);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+/* In the base layer so utilities such as font-sans can override it */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--heading-stack);
+    letter-spacing: -0.01em;
+    /* Playfair defaults to old-style figures; "10s" would read as "ios" */
+    font-variant-numeric: lining-nums;
+  }
 }
 
 /* Technical Grid Background - Now Hexagonal */

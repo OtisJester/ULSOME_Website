@@ -1,93 +1,138 @@
 "use client";
 
-import { useLanguage } from "@/lib/i18n";
 import Link from "next/link";
-import LanguageSwitcher from "@/components/LanguageSwitcher";
-import Logo from "@/components/Logo";
+import { useLanguage } from "@/lib/i18n";
+import type { Game } from "@/locales/dictionary";
+import SiteNav from "@/components/SiteNav";
+import SiteFooter from "@/components/SiteFooter";
+import { gameCover } from "@/lib/gameCover";
+
+// Prototype shown in the large tile; the others fill the side column.
+const FEATURED_ID = "outnumbered";
+
+function playUrl(game: Game) {
+  return game.links.find((l) => l.platform === "web")?.url;
+}
+
+function PlayTile({ game, badge, large = false }: { game: Game; badge: string; large?: boolean }) {
+  const cover = gameCover(game);
+  return (
+    <a
+      href={playUrl(game)}
+      className={`group relative block overflow-hidden rounded-xl bg-white/5 border border-white/10 hover:border-primary/60 transition-colors ${large ? "h-72 md:h-full" : "h-56 md:h-full"}`}
+    >
+      {cover && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={cover}
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+        />
+      )}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+      <span className="absolute top-3 left-3 rounded-full bg-[#ff6a45] px-2.5 py-1 text-xs font-bold text-[#1b0700]">
+        {badge}
+      </span>
+      <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+        <h3 className={`font-heading font-bold text-white ${large ? "text-2xl sm:text-3xl" : "text-xl"}`}>{game.title}</h3>
+        <p className={`mt-1 text-white/80 ${large ? "text-sm sm:text-base max-w-xl line-clamp-2" : "text-sm line-clamp-1"}`}>
+          {game.description}
+        </p>
+      </div>
+    </a>
+  );
+}
 
 export default function Home() {
   const { t } = useLanguage();
+  const games = t.projects.games_list;
+
+  const prototypes = games.filter((g) => g.category === "prototype");
+  const featured = prototypes.find((g) => g.id === FEATURED_ID) ?? prototypes[0];
+  const others = prototypes.filter((g) => g.id !== featured?.id).slice(0, 2);
+  const developing = games.filter((g) => g.category === "developing");
+  const shipped = games.filter((g) => g.category === "past");
 
   return (
-    <div className="min-h-screen bg-background text-foreground bg-hex-pattern relative overflow-hidden flex flex-col items-center justify-center selection:bg-primary selection:text-black">
-      <LanguageSwitcher />
+    <div className="min-h-screen bg-background text-foreground flex flex-col selection:bg-primary selection:text-black">
+      <SiteNav />
 
-      {/* Decorative Rotating Hexagons Background */}
-      <div className="absolute top-0 left-0 w-full h-full pointer-events-none opacity-[0.05] overflow-hidden">
-        {/* Big Hexagon Ring */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] h-[80vw] animate-[spin_120s_linear_infinite]">
-          <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="0.2">
-            <polygon points="50 0, 93.3 25, 93.3 75, 50 100, 6.7 75, 6.7 25" />
-          </svg>
-        </div>
-        {/* Inner Hexagon Ring (Counter-rotating) */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60vw] h-[60vw] animate-[spin_80s_linear_infinite_reverse]">
-          <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="0.3" strokeDasharray="5 5">
-            <polygon points="50 0, 93.3 25, 93.3 75, 50 100, 6.7 75, 6.7 25" />
-          </svg>
-        </div>
-      </div>
+      <main className="w-full max-w-6xl mx-auto px-4 sm:px-6 flex-1">
+        {/* Hero */}
+        <section className="grid md:grid-cols-[1.1fr_1fr] gap-6 md:gap-12 items-end pt-8 sm:pt-14 pb-10 sm:pb-12">
+          <h1 className="font-heading font-black text-white text-4xl sm:text-5xl lg:text-6xl leading-[1.1] whitespace-pre-line">
+            {t.home.headline}
+          </h1>
+          <div>
+            <p className="text-white/75 text-base sm:text-lg leading-relaxed">{t.home.intro}</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              {featured && (
+                <a
+                  href={playUrl(featured)}
+                  className="px-5 py-3 rounded-lg bg-primary text-black font-bold hover:bg-white transition-colors"
+                >
+                  {t.home.cta_play}
+                </a>
+              )}
+              <Link
+                href="/games/"
+                className="px-5 py-3 rounded-lg border border-white/25 text-white/90 font-bold hover:border-white/60 hover:text-white transition-colors"
+              >
+                {t.home.cta_projects}
+              </Link>
+            </div>
+          </div>
+        </section>
 
-      {/* Background Glow - Golden industrial */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[100px] -z-10" />
+        {/* Playable prototypes */}
+        <section className="grid grid-cols-1 md:grid-cols-3 md:grid-rows-[240px_240px] gap-4">
+          {featured && (
+            <div className="md:col-span-2 md:row-span-2">
+              <PlayTile game={featured} badge={t.home.playable} large />
+            </div>
+          )}
+          {others.map((game) => (
+            <PlayTile key={game.id} game={game} badge={t.home.playable} />
+          ))}
+        </section>
 
-      <main className="flex flex-col items-center text-center z-10 px-4 max-w-4xl">
-        {/* Brand Mark - Hexagon Style (Scaled 3x, Clean glow) */}
-        <div className="mb-12 relative animate-fade-in-up flex items-center justify-center group">
-          {/* Subtle background glow specific to the logo */}
-          <div className="absolute w-48 h-48 bg-primary/10 rounded-full blur-[40px] opacity-80 group-hover:opacity-100 transition-opacity pointer-events-none" />
+        {/* In development */}
+        {developing.map((game) => {
+          const cover = gameCover(game);
+          const steam = game.links.find((l) => l.platform === "steam");
+          return (
+            <a
+              key={game.id}
+              href={steam?.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group mt-4 flex flex-col sm:flex-row items-stretch overflow-hidden rounded-xl border border-white/10 bg-[#0f1a1a] hover:border-primary/60 transition-colors"
+            >
+              <div className="flex-1 p-5 sm:p-6 flex flex-col justify-center">
+                <span className="text-sm font-bold text-primary">{t.home.in_dev}</span>
+                <h3 className="mt-1 font-heading font-bold text-2xl text-white">{game.title}</h3>
+                <p className="mt-1 text-sm text-white/70">{game.role} · {game.tags.join(" · ")}</p>
+              </div>
+              {cover && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={cover} alt="" className="w-full sm:w-[340px] aspect-[460/215] object-cover" />
+              )}
+            </a>
+          );
+        })}
 
-          <Logo
-            variant="icon"
-            className="w-36 h-36 text-primary drop-shadow-[0_0_15px_rgba(0,210,196,0.35)] relative z-10 transition-transform duration-500 hover:scale-105"
-          />
-        </div>
-
-        <h1 className="text-6xl md:text-9xl font-bold tracking-[0.1em] mb-4 text-white font-heading uppercase">
-          {t.home.title}
-        </h1>
-
-        <div className="h-px w-24 bg-primary/50 mx-auto mb-6" />
-
-        {t.home.subtitle && (
-          <p className="text-xl md:text-2xl text-primary/80 mb-4 font-mono uppercase tracking-widest">
-            {t.home.subtitle}
-          </p>
-        )}
-
-        <p className="text-lg text-white/40 mb-12 max-w-lg mx-auto leading-relaxed">
-          {t.home.description}
-        </p>
-
-        {/* Precision Action Buttons */}
-        <div className="flex flex-col sm:flex-row gap-6 w-full justify-center">
-          <Link
-            href="/games"
-            className="group relative px-8 py-4 bg-transparent border border-primary/30 text-primary font-bold uppercase tracking-widest hover:bg-primary hover:text-black transition-all overflow-hidden"
-          >
-            <span className="relative z-10 flex items-center gap-2">
-              {t.home.cta_projects}
-              <span className="text-xs opacity-50">01</span>
-            </span>
-            <div className="absolute inset-0 bg-primary/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
-          </Link>
-
-          <Link
-            href="/about"
-            className="group relative px-8 py-4 bg-transparent border border-white/10 text-white/50 font-bold uppercase tracking-widest hover:border-white/30 hover:text-white transition-all overflow-hidden"
-          >
-            <span className="relative z-10 flex items-center gap-2">
-              {t.home.cta_about}
-              <span className="text-xs opacity-30">02</span>
-            </span>
-          </Link>
-        </div>
+        {/* Shipped work */}
+        <section className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-baseline gap-x-6 gap-y-2 text-sm">
+          <span className="text-white/60">{t.home.shipped}</span>
+          {shipped.map((game) => (
+            <Link key={game.id} href="/games/" className="font-bold text-white/90 hover:text-primary transition-colors">
+              {game.title}
+            </Link>
+          ))}
+        </section>
       </main>
 
-      <footer className="absolute bottom-8 w-full px-8 flex justify-between text-xs text-white/20 font-mono uppercase tracking-widest border-t border-white/5 pt-4">
-        <div>SYS.VER.2.0.{new Date().getFullYear() % 100}</div>
-        <div>ULSOME &copy; {new Date().getFullYear()}</div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

@@ -22,6 +22,8 @@ export interface Game {
     status: GameStatus;
     links: GameLink[];
     thumbnailGradient: string;
+    /** Local cover image; Steam titles fall back to their store header image. */
+    cover?: string;
 }
 
 // Structural data shared by every locale — edit links/status/category once here.
@@ -34,6 +36,8 @@ const gamesBase: Omit<Game, 'title' | 'role' | 'description' | 'details' | 'tags
             { platform: 'steam', url: 'https://store.steampowered.com/app/4077630/Super_Real_AI/' }
         ],
         thumbnailGradient: "from-cyan-950 to-slate-900",
+        // Newer Steam apps serve the header from a hashed path; update if the store header changes.
+        cover: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4077630/3e57e8b4ffdae16364bd267361295cc72db0f143/header.jpg",
     },
     {
         id: "arie-moonprayer",
@@ -79,6 +83,7 @@ const gamesBase: Omit<Game, 'title' | 'role' | 'description' | 'details' | 'tags
             { platform: 'web', url: '/play/chrono-echo/index.html' }
         ],
         thumbnailGradient: "from-cyan-700 to-slate-900",
+        cover: "/images/play/chrono-echo.jpg",
     },
     {
         id: "ring-toss",
@@ -88,6 +93,7 @@ const gamesBase: Omit<Game, 'title' | 'role' | 'description' | 'details' | 'tags
             { platform: 'web', url: '/play/ring-toss/index.html' }
         ],
         thumbnailGradient: "from-pink-600 to-amber-900",
+        cover: "/images/play/ring-toss.jpg",
     },
     {
         id: "outnumbered",
@@ -97,6 +103,7 @@ const gamesBase: Omit<Game, 'title' | 'role' | 'description' | 'details' | 'tags
             { platform: 'web', url: '/play/outnumbered/index.html' }
         ],
         thumbnailGradient: "from-red-800 to-stone-900",
+        cover: "/images/play/outnumbered.jpg",
     },
 ];
 
@@ -285,43 +292,53 @@ const buildGamesList = (locale: Locale): Game[] =>
 export const dictionary = {
     en: {
         common: {
-            back_home: '← Return HQ',
+            back_home: '← Home',
         },
         nav: {
-            home: 'HQ',
-            games: 'Projects',
+            home: 'Home',
+            games: 'Work',
             about: 'About',
         },
         home: {
             title: 'ULSOME',
             subtitle: '',
             description: 'Indie Game Development focused on elegant rules and deep reflection',
-            cta_projects: 'Inspect Projects',
+            headline: 'Simple rules.\nGames that run deep.',
+            intro: 'The indie studio of Otis Chang. Level and puzzle design on OPUS: Echo of Starsong and ARIE: Moonprayer; now building new ideas as prototypes you can play right in the browser.',
+            cta_play: 'Play the latest prototype',
+            cta_projects: 'See all work',
             cta_about: 'About',
+            playable: 'Play in browser',
+            in_dev: 'In development',
+            shipped: 'Shipped work',
         },
         about: {
             title: 'About',
             subtitle: 'Identification',
             name: 'Otis Chang',
             role: 'Game Designer & Systems Architect',
-            experience: 'Level Design · Numerical Design',
+            motto: 'Craft sharp, elegant games where simple rules change everything.',
+            works_title: 'Work',
+            works_note: 'Projects I have worked on, and my part in each.',
             contact_title: 'Website',
             website: 'https://ulsome.com',
             intro: '',
         },
         projects: {
-            title: 'Project Database',
-            description: 'Selected projects and interactive prototypes.',
+            title: 'Work',
+            description: 'Shipped games I worked on, and prototypes you can play in the browser.',
             categories: {
                 past: 'Past Projects',
                 developing: 'In Development',
                 prototype: 'Prototypes',
             },
-            contribution_label: 'DESIGN & CONTRIBUTION // ROLE & DETAILS',
-            empty_category: 'NO RECORDS IN THIS ARCHIVE // AWAITING CALIBRATION',
-            status_released: 'Operational',
-            status_dev: 'In Calibration',
-            play: 'Initialize',
+            contribution_label: 'My role',
+            empty_category: 'Nothing public here yet.',
+            status_released: 'Released',
+            status_dev: 'In development',
+            play: 'Play',
+            steam: 'Steam page',
+            android: 'Google Play',
             games_list: buildGamesList('en'),
         },
         private: {
@@ -344,43 +361,53 @@ export const dictionary = {
     },
     zh: {
         common: {
-            back_home: '← 返回總部',
+            back_home: '← 返回首頁',
         },
         nav: {
-            home: '總部',
-            games: '專案庫',
+            home: '首頁',
+            games: '作品',
             about: '關於',
         },
         home: {
             title: 'ULSOME',
             subtitle: '',
             description: '專注於極簡規則與深度思考的獨立遊戲開發',
-            cta_projects: '檢視專案',
+            headline: '規則極簡，\n越玩越深的遊戲。',
+            intro: 'Otis Chang 的獨立遊戲工作室。參與過《OPUS：龍脈常歌》《月詠》的關卡與謎題設計，現在把新點子做成可以直接在瀏覽器裡玩的原型。',
+            cta_play: '玩最新原型',
+            cta_projects: '看全部作品',
             cta_about: '關於',
+            playable: '可直接遊玩',
+            in_dev: '開發中',
+            shipped: '參與作品',
         },
         about: {
             title: '關於',
             subtitle: '身份識別',
             name: 'Otis Chang',
             role: '遊戲設計師 & 系統架構師',
-            experience: '關卡設計 數值設計',
+            motto: '打造銳利而優雅的遊戲，讓簡單的規則改變一切。',
+            works_title: '作品',
+            works_note: '參與過的專案，以及我在其中負責的部分。',
             contact_title: '官方網站',
             website: 'https://ulsome.com',
             intro: '',
         },
         projects: {
-            title: '專案資料庫',
-            description: '參與製作的專案與獨立開發實驗。',
+            title: '作品',
+            description: '參與製作的上架遊戲，以及可以直接在瀏覽器裡玩的原型。',
             categories: {
                 past: '過去參與',
                 developing: '正在開發',
-                prototype: 'Prototype',
+                prototype: '原型',
             },
-            contribution_label: 'DESIGN & CONTRIBUTION // 負責與參與設計內容',
-            empty_category: '目前尚無公開的原型紀錄 // AWAITING CALIBRATION',
-            status_released: '運行中',
-            status_dev: '校準中',
-            play: '前往',
+            contribution_label: '負責內容',
+            empty_category: '目前還沒有公開的紀錄。',
+            status_released: '已上架',
+            status_dev: '開發中',
+            play: '開始玩',
+            steam: 'Steam 頁面',
+            android: 'Google Play',
             games_list: buildGamesList('zh'),
         },
         private: {

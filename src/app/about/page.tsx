@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useLanguage } from "@/lib/i18n";
-import LanguageSwitcher from "@/components/LanguageSwitcher";
+import SiteNav from "@/components/SiteNav";
+import SiteFooter from "@/components/SiteFooter";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
@@ -49,7 +50,8 @@ export default function AboutPage() {
     };
 
     return (
-        <div className="min-h-screen bg-background text-foreground bg-hex-pattern p-4 md:p-12 font-mono flex flex-col items-center justify-between">
+        <div className="min-h-screen bg-background text-foreground flex flex-col">
+            <SiteNav />
             {/* JSON-LD Structured Data for AI Crawlers */}
             <script
                 type="application/ld+json"
@@ -79,19 +81,11 @@ export default function AboutPage() {
                 }}
             />
 
-            <div className="w-full max-w-5xl mx-auto flex flex-col items-center justify-between min-h-[90vh]">
-                
-                {/* Top Header / Language Switcher */}
-                <div className="w-full flex justify-between items-center mb-8">
-                    <Link href="/" className="text-primary/50 hover:text-primary transition-colors text-xs uppercase tracking-[0.2em] border border-primary/20 px-2 py-1">
-                        {t.common.back_home}
-                    </Link>
-                    <LanguageSwitcher />
-                </div>
+            <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 flex flex-col items-center">
 
                 {/* Core Area: Card Display */}
                 <div 
-                    className="w-full flex flex-col items-center justify-center py-8 relative"
+                    className="w-full flex flex-col items-center justify-center py-8 md:py-16 relative"
                     style={{ perspective: "1200px" }}
                 >
                     
@@ -110,7 +104,7 @@ export default function AboutPage() {
                             mass: 0.8
                         }}
                         style={{ transformStyle: "preserve-3d" }}
-                        className="w-full max-w-2xl min-h-[480px] md:min-h-[380px] cursor-pointer relative z-10"
+                        className="w-full max-w-2xl min-h-[540px] md:min-h-[380px] cursor-pointer relative z-10 font-mono"
                     >
                         
                         {/* ==================== CARD FRONT ==================== */}
@@ -131,7 +125,7 @@ export default function AboutPage() {
                             {/* Card Header */}
                             <div className="flex justify-between items-start border-b border-primary/10 pb-4">
                                 <div>
-                                    <h2 className="text-xs uppercase text-primary/60 tracking-[0.25em]">Identity Profile</h2>
+                                    <h2 className="text-xs uppercase text-primary/60 tracking-[0.05em]">Identity Profile</h2>
                                     <span className="text-xs text-white/30">ULSOME // PROTOCOL 01</span>
                                 </div>
                                 <div className="flex items-center gap-1.5 bg-primary/10 text-primary text-[10px] uppercase font-bold px-2 py-0.5 tracking-wider rounded">
@@ -162,7 +156,7 @@ export default function AboutPage() {
                                 {/* Identity details */}
                                 <div className="flex-1 text-center md:text-left space-y-4">
                                     <div>
-                                        <h1 className="text-3xl font-bold text-white tracking-wide">{t.about.name}</h1>
+                                        <h1 className="text-3xl font-bold text-white tracking-[0.05em] uppercase">{t.about.name}</h1>
                                         <span className="text-primary text-xs uppercase tracking-widest block mt-0.5 font-semibold">
                                             {t.about.role}
                                         </span>
@@ -172,7 +166,7 @@ export default function AboutPage() {
                                         {/* Experience */}
                                         <div>
                                             <p className="text-sm text-white/80 whitespace-pre-line leading-relaxed">
-                                                {t.about.experience}
+                                                {t.about.motto}
                                             </p>
                                         </div>
 
@@ -239,7 +233,7 @@ export default function AboutPage() {
                             {/* Card Header */}
                             <div className="flex justify-between items-start border-b border-primary/10 pb-4">
                                 <div>
-                                    <h2 className="text-xs uppercase text-primary/60 tracking-[0.25em]">Interactive Code</h2>
+                                    <h2 className="text-xs uppercase text-primary/60 tracking-[0.05em]">Interactive Code</h2>
                                     <span className="text-xs text-white/30">SCAN TO LINK PROTOCOL</span>
                                 </div>
                                 <div className="text-[10px] text-white/40 tracking-wider">
@@ -304,12 +298,39 @@ export default function AboutPage() {
                     </AnimatePresence>
                 </div>
 
-                {/* Footer Section */}
-                <div className="text-white/20 text-[10px] tracking-widest text-center mt-8 pb-4">
-                    ULSOME // OTIS CHANG // ALL RIGHTS RESERVED
-                </div>
+                {/* Work and contact, below the card */}
+                <section className="w-full max-w-2xl mt-16 grid gap-12">
+                    <div>
+                        <h2 className="font-heading font-bold text-2xl text-white">{t.about.works_title}</h2>
+                        <p className="mt-1 text-white/65 text-sm">{t.about.works_note}</p>
+                        <ul className="mt-5 divide-y divide-white/10 border-y border-white/10">
+                            {t.projects.games_list.map((game) => (
+                                <li key={game.id}>
+                                    <Link
+                                        href="/games/"
+                                        className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 py-3.5 group"
+                                    >
+                                        <span className="font-bold text-white group-hover:text-primary transition-colors">{game.title}</span>
+                                        <span className="text-sm text-white/65">{game.role}</span>
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
 
+                    <div>
+                        <h2 className="font-heading font-bold text-2xl text-white">{t.about.contact_title}</h2>
+                        <a
+                            href={t.about.website}
+                            className="mt-3 inline-block text-primary hover:text-white transition-colors border-b border-primary/40"
+                        >
+                            {t.about.website.replace(/^https?:\/\//, "")}
+                        </a>
+                    </div>
+                </section>
             </div>
+
+            <SiteFooter />
 
             {/* Scanning Scan animation keyframes definition in CSS */}
             <style jsx global>{`
