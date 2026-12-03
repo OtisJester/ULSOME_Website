@@ -7,8 +7,8 @@ import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
 import { gameCover } from "@/lib/gameCover";
 
-// Prototype shown in the large tile; the others fill the side column.
-const FEATURED_ID = "outnumbered";
+// Prototypes are listed in release order in the dictionary: the newest one
+// takes the large tile and the next two newest fill the side column.
 
 function playUrl(game: Game) {
   return game.links.find((l) => l.platform === "web")?.url;
@@ -47,9 +47,9 @@ export default function Home() {
   const { t } = useLanguage();
   const games = t.projects.games_list;
 
-  const prototypes = games.filter((g) => g.category === "prototype");
-  const featured = prototypes.find((g) => g.id === FEATURED_ID) ?? prototypes[0];
-  const others = prototypes.filter((g) => g.id !== featured?.id).slice(0, 2);
+  const prototypes = games.filter((g) => g.category === "prototype").reverse();
+  const featured = prototypes[0];
+  const others = prototypes.slice(1, 3);
   const developing = games.filter((g) => g.category === "developing");
   const shipped = games.filter((g) => g.category === "past");
 

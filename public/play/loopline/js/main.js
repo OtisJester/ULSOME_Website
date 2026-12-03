@@ -393,6 +393,12 @@ function drawTrail(pts, alpha, fade, broken) {
     ctx.globalAlpha = alpha * k;
     ctx.strokeStyle = broken ? '#5a5248' : COLORS.ink;
     ctx.lineWidth = 8;
+    // 分段之間用平頭，避免半透明圓頭重疊成一顆顆深色點
+    ctx.lineCap = 'butt';
+    if (g === 0) {
+      ctx.fillStyle = ctx.strokeStyle;
+      ctx.beginPath(); ctx.arc(pts[0].x, pts[0].y, 4, 0, 7); ctx.fill();
+    }
     ctx.beginPath(); ctx.moveTo(pts[a].x, pts[a].y);
     for (let i = a + 1; i <= b; i++) {
       if (pts[i].brk) ctx.moveTo(pts[i].x, pts[i].y); else ctx.lineTo(pts[i].x, pts[i].y);
@@ -463,4 +469,4 @@ function roundRect(x, y, w, h, r) {
 
 loadLevel(lvIndex);
 requestAnimationFrame(frame);
-window.__loopline = { LEVELS, loadLevel, playSolution, get state() { return state; }, get run() { return run; } };
+window.__loopline = { LEVELS, loadLevel, playSolution, renderNow: () => render(performance.now()), get state() { return state; }, get run() { return run; } };
