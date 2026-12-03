@@ -105,6 +105,16 @@ const gamesBase: Omit<Game, 'title' | 'role' | 'description' | 'details' | 'tags
         thumbnailGradient: "from-red-800 to-stone-900",
         cover: "/images/play/outnumbered.jpg",
     },
+    {
+        id: "loopline",
+        category: "prototype",
+        status: "Released",
+        links: [
+            { platform: 'web', url: '/play/loopline/index.html' }
+        ],
+        thumbnailGradient: "from-indigo-800 to-stone-700",
+        cover: "/images/play/loopline.jpg",
+    },
 ];
 
 interface GameText {
@@ -199,6 +209,17 @@ const gamesText: Record<Locale, Record<string, GameText>> = {
             ],
             tags: ["Tactics", "Simulation", "Canvas", "Web Playable"],
         },
+        "loopline": {
+            title: "Loopline",
+            role: "Solo Design & Prototype",
+            description: "A one-stroke drawing puzzle. Draw a single line of fixed length and it repeats forever from where it ends. Thread every target without touching a black dot. Each level changes how the stroke repeats: unchanged, mirrored along its own direction, or rotated, which turns one line into squares, petals and stars.",
+            details: [
+                "Three Repeat Rules: Translate, Glide-Mirror & Rotate (Closed Rosettes)",
+                "Bounce Edges & Walls, Two-Way Portals",
+                "10 Levels Generated from Reference Solutions, All Verified Solvable"
+            ],
+            tags: ["Puzzle", "Drawing", "Canvas", "Web Playable"],
+        },
     },
     zh: {
         "super-real-ai": {
@@ -282,6 +303,17 @@ const gamesText: Record<Locale, Record<string, GameText>> = {
                 "最多約四千人同場仍維持 60 fps"
             ],
             tags: ["戰術", "模擬", "原型", "網頁可玩"],
+        },
+        "loopline": {
+            title: "迴線",
+            role: "獨立設計與開發",
+            description: "一筆畫解謎：畫一段固定長度的線，它會從終點開始不斷重複，穿過所有目標點、避開黑點就過關。每關的重複規則不同——不變、沿筆劃方向鏡像、或旋轉，一條線就能繞出方形、花瓣與星芒。",
+            details: [
+                "三種重複規則：平移、沿筆劃鏡像、旋轉（封閉花紋）",
+                "反彈邊界與反彈牆、雙向傳送門",
+                "10 關由參考解生成，全部驗證可解"
+            ],
+            tags: ["解謎", "畫線", "原型", "網頁可玩"],
         },
     },
 };

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>迴線</title>
+  <meta name="description" content="畫一筆，讓它自己重複。用一段固定長度的軌跡穿過所有目標點的畫線解謎原型。" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <canvas id="c"></canvas>
+
+  <header id="top">
+    <button id="menu-btn" class="btn icon" title="選關" aria-label="選關">☰</button>
+    <div id="title"><span id="lv-num"></span><b id="lv-name"></b></div>
+    <div class="spacer"></div>
+    <button id="hint-btn" class="btn hidden" title="顯示一種解法的筆劃">💡 提示</button>
+    <div id="rule" class="chip"></div>
+    <button id="mute" class="btn icon" title="靜音" aria-label="靜音">🔊</button>
+  </header>
+
+  <div id="hud">
+    <div id="ink"><div id="ink-fill"></div><span>墨水</span></div>
+    <div id="count" class="chip"></div>
+  </div>
+
+  <div id="hint"></div>
+  <div id="toast" class="hidden"></div>
+
+  <section id="intro" class="overlay">
+    <div class="panel">
+      <h1>迴線</h1>
+      <p class="sub">畫一筆，讓它自己走完。</p>
+      <ol>
+        <li>在畫面任意處下筆。<b>墨水有固定長度</b>，用完時筆劃會自動放手。</li>
+        <li>筆劃會從終點開始<b>不斷重複</b>，像一條照著同一筆前進的線。</li>
+        <li>穿過所有<span class="sw t"></span>目標就過關；碰到<span class="sw o"></span>障礙會消失。</li>
+        <li>每關的重複規則不同：<b>不變</b>、<b>鏡像</b>（沿筆劃方向翻轉）、<b>旋轉</b>。</li>
+      </ol>
+      <p class="keys">左右邊界與<span class="sw w"></span>牆會反彈，<span class="sw p"></span>傳送門會把線送到另一端。畫線時，虛線會預覽下一次重複的樣子。播放中再按一下可以立刻重畫。</p>
+      <button id="start" class="btn primary">開始</button>
+    </div>
+  </section>
+
+  <section id="menu" class="overlay hidden">
+    <div class="panel">
+      <h2>選關</h2>
+      <div id="levels"></div>
+      <button id="menu-close" class="btn">關閉</button>
+    </div>
+  </section>
+
+  <section id="clear" class="overlay hidden">
+    <div class="panel small">
+      <h2 id="clear-title">通關</h2>
+      <p id="clear-sub"></p>
+      <div class="row">
+        <button id="again" class="btn">再玩一次</button>
+        <button id="next" class="btn primary">下一關 →</button>
+      </div>
+    </div>
+  </section>
+
+  <noscript>這個遊戲需要 JavaScript。</noscript>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
