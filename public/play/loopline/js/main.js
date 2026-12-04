@@ -1,4 +1,4 @@
-import { W, H, STEP, Run, feedStroke, probe, allWalls, firstWallHit } from './sim.js';
+import { W, H, STEP, Run, feedStroke, probe, allWalls, firstWallHit, copyMatrix, reflectAbout, apply } from './sim.js';
 import { buildLevels, RULE_TEXT } from './levels.js';
 import { sfx, setMuted, isMuted } from './audio.js';
 
@@ -45,9 +45,12 @@ let view = { s: 1, ox: 0, oy: 0, dpr: 1 };
 function layout() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
-  const top = 90, bottom = ($('hint').offsetHeight || 20) + 24;
+  const top = Math.max(90, $('hud').getBoundingClientRect().bottom + 10), bottom = ($('hint').offsetHeight || 20) + 24;
   const s = Math.min((innerWidth - 16) / W, (innerHeight - top - bottom) / H);
   view = { s, ox: (innerWidth - W * s) / 2, oy: top + (innerHeight - top - bottom - H * s) / 2, dpr };
+  const rc = $('rulecard');
+  rc.style.left = `${view.ox + (W * s) / 2}px`;
+  rc.style.top = `${view.oy + H * s * 0.46}px`;
 }
 addEventListener('resize', layout);
 layout();
@@ -70,13 +73,97 @@ function loadLevel(i) {
   $('lv-name').textContent = level.name;
   const rt = RULE_TEXT[level.rule.type];
   const extra = level.rule.type === 'rotate' ? ` ${level.rule.deg}°` : '';
-  $('rule').innerHTML = `${ruleIcon(level.rule)}<span class="rt">重複：</span><b>${rt.name}${extra}</b>`;
-  $('rule').title = rt.desc + extra;
+  $('rule').innerHTML = `${ruleIcon(level.rule)}<span><small>重複規則　</small><b>${rt.name}${extra}</b></span>`;
+  $('rc-kicker').textContent = `第 ${lvIndex + 1} 關・${level.name}`;
+  $('rc-title').textContent = `重複規則：${rt.name}${extra}`;
+  $('rc-desc').textContent = level.rule.type === 'rotate' ? `每次重複再順時針轉 ${level.rule.deg}°` : rt.desc;
+  $('rule').classList.remove('pulse'); void $('rule').offsetWidth; $('rule').classList.add('pulse');
   $('hint').textContent = level.hint;
   layout();
   fails = 0; showHint = false;
   $('hint-btn').classList.add('hidden'); $('hint-btn').classList.remove('on');
   resetAttempt();
+  showRuleCard(true);
+}
+
+// ---------- 規則卡（關卡開始時置中顯示，下筆後收起） ----------
+let ruleCardOn = false;
+let demoT0 = 0;
+function showRuleCard(on) {
+  const rc = $('rulecard');
+  ruleCardOn = on;
+  if (on) {
+    rc.classList.remove('hidden');
+    requestAnimationFrame(() => rc.classList.remove('fade'));
+    demoT0 = performance.now();
+  } else if (!rc.classList.contains('hidden')) {
+    rc.classList.add('fade');
+    setTimeout(() => { if (!ruleCardOn) rc.classList.add('hidden'); }, 260);
+  }
+}
+// 示範筆劃：一小段彎曲的線，套用本關規則重複數次
+const demoStroke = (bulge) => Array.from({ length: 13 }, (_, i) => {
+  const t = i / 12;
+  return { x: 60 * t, y: -bulge * 4 * t * (1 - t) + 6 * t };
+});
+function demoPath(rule) {
+  // 旋轉關用較直的筆劃，才看得出整體繞成的形狀
+  const DEMO_STROKE = demoStroke(rule.type === 'rotate' ? 7 : 26);
+  const d = [];
+  for (let i = 0; i < DEMO_STROKE.length - 1; i++) d.push([DEMO_STROKE[i + 1].x - DEMO_STROKE[i].x, DEMO_STROKE[i + 1].y - DEMO_STROKE[i].y]);
+  const D = [DEMO_STROKE.at(-1).x - DEMO_STROKE[0].x, DEMO_STROKE.at(-1).y - DEMO_STROKE[0].y];
+  const axis = reflectAbout(D[0], D[1]);
+  let copies = rule.type === 'none' ? 3 : rule.type === 'mirror' ? 4 : Math.min(10, 360 / gcd(360, rule.deg));
+  const out = [];
+  let x = 0, y = 0;
+  for (let k = 0; k < copies; k++) {
+    const seg = [{ x, y }];
+    const M = copyMatrix(rule, k, axis);
+    for (const [dx, dy] of d) { const [vx, vy] = apply(M, dx, dy); x += vx; y += vy; seg.push({ x, y }); }
+    out.push(seg);
+  }
+  return out;
+}
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+let demoCache = null;
+function drawDemo(now) {
+  const c = $('rc-demo'), g = c.getContext('2d');
+  if (!demoCache || demoCache.rule !== level.rule) {
+    const segs = demoPath(level.rule);
+    const all = segs.flat();
+    const minX = Math.min(...all.map((p) => p.x)), maxX = Math.max(...all.map((p) => p.x));
+    const minY = Math.min(...all.map((p) => p.y)), maxY = Math.max(...all.map((p) => p.y));
+    const sc = Math.min((c.width - 60) / (maxX - minX || 1), (c.height - 50) / (maxY - minY || 1), 3);
+    demoCache = { rule: level.rule, segs, sc, ox: (c.width - (maxX - minX) * sc) / 2 - minX * sc, oy: (c.height - (maxY - minY) * sc) / 2 - minY * sc };
+  }
+  const { segs, sc, ox, oy } = demoCache;
+  g.clearRect(0, 0, c.width, c.height);
+  const per = 0.55; // 每份複本的動畫秒數
+  const total = segs.length * per + 1.2;
+  const t = ((now - demoT0) / 1000) % total;
+  // 播完兩輪自動收起，讓玩家看清關卡
+  if (now - demoT0 > total * 2000 && state === 'idle') { showRuleCard(false); return; }
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  segs.forEach((seg, k) => {
+    const f = k === 0 ? 1 : Math.max(0, Math.min(1, (t - k * per) / per));
+    if (f <= 0) return;
+    const n = Math.max(1, Math.round((seg.length - 1) * f));
+    g.strokeStyle = k === 0 ? COLORS.ink : COLORS.target[(k - 1) % COLORS.target.length];
+    g.globalAlpha = k === 0 ? 1 : 0.85;
+    g.lineWidth = k === 0 ? 7 : 5;
+    if (k > 0) g.setLineDash([10, 8]); else g.setLineDash([]);
+    g.beginPath();
+    g.moveTo(ox + seg[0].x * sc, oy + seg[0].y * sc);
+    for (let i = 1; i <= n; i++) g.lineTo(ox + seg[i].x * sc, oy + seg[i].y * sc);
+    g.stroke();
+  });
+  g.setLineDash([]); g.globalAlpha = 1;
+  // 起點與「你畫的」標記
+  const s0 = segs[0][0], e0 = segs[0].at(-1);
+  g.fillStyle = COLORS.ink;
+  g.beginPath(); g.arc(ox + s0.x * sc, oy + s0.y * sc, 6, 0, 7); g.fill();
+  g.font = 'bold 20px "Noto Sans TC", sans-serif'; g.textAlign = 'center';
+  g.fillText('你畫的', ox + ((s0.x + e0.x) / 2) * sc, oy + Math.min(...segs[0].map((p) => p.y)) * sc - 10);
 }
 function resetAttempt() {
   state = 'idle'; stroke = null; run = null; preview = null; collected = new Set(); pops = new Map(); acc = 0; failTimer = 0;
@@ -105,6 +192,7 @@ function startStroke(p) {
   if (pr.dead) { toast('不能從障礙上起筆'); return; }
   stroke = [{ x: p.x, y: p.y }];
   state = 'drawing';
+  showRuleCard(false);
   for (const i of pr.collected) collect(i, p.x, p.y);
   sfx('start');
 }
@@ -219,6 +307,8 @@ $('menu-close').onclick = () => $('menu').classList.add('hidden');
 $('menu').onclick = (e) => { if (e.target.id === 'menu') $('menu').classList.add('hidden'); };
 $('again').onclick = () => { $('clear').classList.add('hidden'); resetAttempt(); };
 $('next').onclick = () => { $('clear').classList.add('hidden'); loadLevel(lvIndex + 1); };
+$('rulecard').onclick = () => showRuleCard(false);
+$('rule').onclick = () => { if (state !== 'drawing' && state !== 'playing') showRuleCard(!ruleCardOn); };
 $('hint-btn').onclick = () => { showHint = !showHint; $('hint-btn').classList.toggle('on', showHint); };
 $('mute').onclick = () => { setMuted(!isMuted()); $('mute').textContent = isMuted() ? '🔇' : '🔊'; store.set('muted', isMuted()); };
 setMuted(store.get('muted', false)); $('mute').textContent = isMuted() ? '🔇' : '🔊';
@@ -251,6 +341,7 @@ function frame(now) {
   last = now;
   update(dt);
   render(now);
+  if (ruleCardOn) drawDemo(now);
   requestAnimationFrame(frame);
 }
 function update(dt) {

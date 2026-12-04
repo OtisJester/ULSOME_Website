@@ -216,7 +216,7 @@ const gamesText: Record<Locale, Record<string, GameText>> = {
             details: [
                 "Three Repeat Rules: Translate, Glide-Mirror & Rotate (Closed Rosettes)",
                 "Bounce Edges & Walls, Two-Way Portals",
-                "10 Levels Generated from Reference Solutions, All Verified Solvable"
+                "20 Levels Generated from Reference Solutions, All Verified Solvable"
             ],
             tags: ["Puzzle", "Drawing", "Canvas", "Web Playable"],
         },
@@ -311,7 +311,7 @@ const gamesText: Record<Locale, Record<string, GameText>> = {
             details: [
                 "三種重複規則：平移、沿筆劃鏡像、旋轉（封閉花紋）",
                 "反彈邊界與反彈牆、雙向傳送門",
-                "10 關由參考解生成，全部驗證可解"
+                "20 關由參考解生成，全部驗證可解"
             ],
             tags: ["解謎", "畫線", "原型", "網頁可玩"],
         },

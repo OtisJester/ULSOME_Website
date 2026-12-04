@@ -15,13 +15,23 @@
     <div id="title"><span id="lv-num"></span><b id="lv-name"></b></div>
     <div class="spacer"></div>
     <button id="hint-btn" class="btn hidden" title="顯示一種解法的筆劃">💡 提示</button>
-    <div id="rule" class="chip"></div>
     <button id="mute" class="btn icon" title="靜音" aria-label="靜音">🔊</button>
   </header>
 
   <div id="hud">
-    <div id="ink"><div id="ink-fill"></div><span>墨水</span></div>
-    <div id="count" class="chip"></div>
+    <button id="rule" class="rule" title="查看這關的重複規則"></button>
+    <div class="meters">
+      <div id="ink"><div id="ink-fill"></div><span>墨水</span></div>
+      <div id="count" class="chip"></div>
+    </div>
+  </div>
+
+  <div id="rulecard" class="hidden" aria-live="polite">
+    <div class="rc-kicker" id="rc-kicker"></div>
+    <div class="rc-title" id="rc-title"></div>
+    <canvas id="rc-demo" width="480" height="260"></canvas>
+    <div class="rc-desc" id="rc-desc"></div>
+    <div class="rc-go">點一下收起・在任意處下筆開始</div>
   </div>
 
   <div id="hint"></div>
