@@ -152,7 +152,12 @@ export default function PrivatePage() {
                     <span className="opacity-60 truncate flex-1">{pages.find((x) => x.id === activeId)?.title ?? activeId}</span>
                     <button onClick={openInNewTab} className="underline">{p.open}</button>
                 </div>
-                <iframe title={activeId} srcDoc={activeHtml} className="flex-1 w-full bg-white" />
+                <iframe
+                    title={activeId}
+                    srcDoc={activeHtml}
+                    sandbox="allow-scripts allow-forms allow-popups"
+                    className="flex-1 w-full bg-white"
+                />
             </div>
         );
     }

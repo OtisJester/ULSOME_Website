@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated game exports, legacy archive, and standalone scripts:
+    "public/play/**",
+    "_legacy/**",
+    "scripts/**",
   ]),
 ]);
 
