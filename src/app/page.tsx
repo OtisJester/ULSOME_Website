@@ -6,6 +6,7 @@ import type { Game } from "@/locales/dictionary";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
 import { gameCover } from "@/lib/gameCover";
+import { recordPlay, usePlayCounts } from "@/lib/playCounts";
 
 // Prototypes are listed in release order in the dictionary: the newest one
 // takes the large tile and the next two newest fill the side column.
@@ -14,11 +15,24 @@ function playUrl(game: Game) {
   return game.links.find((l) => l.platform === "web")?.url;
 }
 
-function PlayTile({ game, badge, large = false }: { game: Game; badge: string; large?: boolean }) {
+function PlayTile({
+  game,
+  badge,
+  plays,
+  playsLabel,
+  large = false,
+}: {
+  game: Game;
+  badge: string;
+  plays?: number;
+  playsLabel: string;
+  large?: boolean;
+}) {
   const cover = gameCover(game);
   return (
     <a
       href={playUrl(game)}
+      onClick={() => recordPlay(game.id)}
       className={`group relative block overflow-hidden rounded-xl bg-white/5 border border-white/10 hover:border-primary/60 transition-colors ${large ? "h-72 md:h-full" : "h-56 md:h-full"}`}
     >
       {cover && (
@@ -33,6 +47,11 @@ function PlayTile({ game, badge, large = false }: { game: Game; badge: string; l
       <span className="absolute top-3 left-3 rounded-full bg-[#ff6a45] px-2.5 py-1 text-xs font-bold text-[#1b0700]">
         {badge}
       </span>
+      {plays != null && plays > 0 && (
+        <span className="absolute top-3 right-3 rounded-full bg-black/65 backdrop-blur px-2.5 py-1 text-xs font-mono text-white/90 border border-white/15">
+          {plays.toLocaleString()} {playsLabel}
+        </span>
+      )}
       <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
         <h3 className={`font-heading font-bold text-white ${large ? "text-2xl sm:text-3xl" : "text-xl"}`}>{game.title}</h3>
         <p className={`mt-1 text-white/80 ${large ? "text-sm sm:text-base max-w-xl line-clamp-2" : "text-sm line-clamp-1"}`}>
@@ -52,6 +71,7 @@ export default function Home() {
   const others = prototypes.slice(1, 3);
   const developing = games.filter((g) => g.category === "developing");
   const shipped = games.filter((g) => g.category === "past");
+  const playCounts = usePlayCounts(prototypes.map((g) => g.id));
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col selection:bg-primary selection:text-black">
@@ -69,6 +89,7 @@ export default function Home() {
               {featured && (
                 <a
                   href={playUrl(featured)}
+                  onClick={() => recordPlay(featured.id)}
                   className="px-5 py-3 rounded-lg bg-primary text-black font-bold hover:bg-white transition-colors"
                 >
                   {t.home.cta_play}
@@ -88,11 +109,23 @@ export default function Home() {
         <section className="grid grid-cols-1 md:grid-cols-3 md:grid-rows-[240px_240px] gap-4">
           {featured && (
             <div className="md:col-span-2 md:row-span-2">
-              <PlayTile game={featured} badge={t.home.playable} large />
+              <PlayTile
+                game={featured}
+                badge={t.home.playable}
+                plays={playCounts[featured.id]}
+                playsLabel={t.projects.plays}
+                large
+              />
             </div>
           )}
           {others.map((game) => (
-            <PlayTile key={game.id} game={game} badge={t.home.playable} />
+            <PlayTile
+              key={game.id}
+              game={game}
+              badge={t.home.playable}
+              plays={playCounts[game.id]}
+              playsLabel={t.projects.plays}
+            />
           ))}
         </section>
 

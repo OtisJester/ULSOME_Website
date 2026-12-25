@@ -5,16 +5,18 @@ import type { Game, GameCategory, GameLink } from "@/locales/dictionary";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
 import { gameCover } from "@/lib/gameCover";
+import { recordPlay, usePlayCounts } from "@/lib/playCounts";
 
 // Prototypes first: they are the work a visitor can try right away.
 const CATEGORY_ORDER: GameCategory[] = ["prototype", "developing", "past"];
 
-function LinkButton({ link, label }: { link: GameLink; label: string }) {
+function LinkButton({ link, label, onPlay }: { link: GameLink; label: string; onPlay?: () => void }) {
     const isInternal = link.url.startsWith("/");
     const primary = link.platform === "web";
     return (
         <a
             href={link.url}
+            onClick={primary ? onPlay : undefined}
             target={isInternal ? undefined : "_blank"}
             rel={isInternal ? undefined : "noopener noreferrer"}
             className={`inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-sm font-bold transition-colors ${primary
@@ -27,7 +29,7 @@ function LinkButton({ link, label }: { link: GameLink; label: string }) {
     );
 }
 
-function GameCard({ game }: { game: Game }) {
+function GameCard({ game, plays }: { game: Game; plays?: number }) {
     const { t } = useLanguage();
     const cover = gameCover(game);
     const playable = game.links.some((l) => l.platform === "web");
@@ -57,6 +59,11 @@ function GameCard({ game }: { game: Game }) {
                 {playable && (
                     <span className="absolute top-3 left-3 rounded-full bg-[#ff6a45] px-2.5 py-1 text-xs font-bold text-[#1b0700]">
                         {t.home.playable}
+                    </span>
+                )}
+                {playable && plays != null && plays > 0 && (
+                    <span className="absolute top-3 right-3 rounded-full bg-black/65 backdrop-blur px-2.5 py-1 text-xs font-mono text-white/90 border border-white/15">
+                        {plays.toLocaleString()} {t.projects.plays}
                     </span>
                 )}
             </div>
@@ -98,7 +105,12 @@ function GameCard({ game }: { game: Game }) {
                 {game.links.length > 0 && (
                     <div className="mt-auto pt-3 flex flex-wrap gap-2.5">
                         {game.links.map((link, i) => (
-                            <LinkButton key={i} link={link} label={linkLabel(link)} />
+                            <LinkButton
+                                key={i}
+                                link={link}
+                                label={linkLabel(link)}
+                                onPlay={() => recordPlay(game.id)}
+                            />
                         ))}
                     </div>
                 )}
@@ -111,6 +123,8 @@ export default function GamesPage() {
     const { t } = useLanguage();
     const [activeCategory, setActiveCategory] = useState<GameCategory>("prototype");
 
+    const prototypeIds = t.projects.games_list.filter((g) => g.category === "prototype").map((g) => g.id);
+    const playCounts = usePlayCounts(prototypeIds);
     const filteredGames = t.projects.games_list.filter((game) => game.category === activeCategory);
 
     return (
@@ -153,7 +167,7 @@ export default function GamesPage() {
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
                         {filteredGames.map((game) => (
-                            <GameCard key={game.id} game={game} />
+                            <GameCard key={game.id} game={game} plays={playCounts[game.id]} />
                         ))}
                     </div>
                 )}
