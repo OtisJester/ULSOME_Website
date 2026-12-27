@@ -3,6 +3,9 @@ name: Deploy to Firebase Hosting
 on:
   push:
     branches: ["main", "master"]
+  # Daily rebuild at 09:00 Asia/Taipei (01:00 UTC) to publish scheduled devlog posts
+  schedule:
+    - cron: "0 1 * * *"
   workflow_dispatch:
 
 concurrency:

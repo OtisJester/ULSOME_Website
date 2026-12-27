@@ -12,6 +12,7 @@ export default function SiteNav() {
 
     const links = [
         { href: "/games/", label: t.nav.games },
+        { href: "/blog/", label: t.nav.blog },
         { href: "/about/", label: t.nav.about },
     ];
 
