@@ -100,3 +100,9 @@ npm run dev
 ```
 啟動後打開瀏覽器訪問 `http://localhost:3000`。
 若遇到端口佔用問題，可使用 `taskkill` 清除佔用進程或讓 Next.js 自動切換端口。
+
+---
+
+## 6. 媒體資料 (Press Kit)
+
+更新 `/presskit/` 的素材、新增遊戲的 Press Kit 前，先讀 [02_Press_Kit_Guide.md](02_Press_Kit_Guide.md)（取材原則與更新步驟）。

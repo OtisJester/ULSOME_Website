@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE } from "@/lib/ogImage";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Projects | ULSOME",
     url: "/games",
+    images: [OG_IMAGE],
   },
 };
 

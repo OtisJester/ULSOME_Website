@@ -7,16 +7,16 @@ import SiteFooter from "@/components/SiteFooter";
 import { gameCover } from "@/lib/gameCover";
 import { recordPlay, usePlayCounts } from "@/lib/playCounts";
 
-// Prototypes first: they are the work a visitor can try right away.
-const CATEGORY_ORDER: GameCategory[] = ["prototype", "developing", "past"];
+// In-development titles first (Forma Setback is live on Steam), then playable prototypes.
+const CATEGORY_ORDER: GameCategory[] = ["developing", "prototype", "past"];
 
 function LinkButton({ link, label, onPlay }: { link: GameLink; label: string; onPlay?: () => void }) {
     const isInternal = link.url.startsWith("/");
-    const primary = link.platform === "web";
+    const primary = link.platform === "web" || link.platform === "steam";
     return (
         <a
             href={link.url}
-            onClick={primary ? onPlay : undefined}
+            onClick={link.platform === "web" ? onPlay : undefined}
             target={isInternal ? undefined : "_blank"}
             rel={isInternal ? undefined : "noopener noreferrer"}
             className={`inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-sm font-bold transition-colors ${primary
@@ -37,7 +37,8 @@ function GameCard({ game, plays }: { game: Game; plays?: number }) {
         link.platform === "web" ? t.projects.play
             : link.platform === "steam" ? t.projects.steam
                 : link.platform === "android" ? t.projects.android
-                    : link.platform;
+                    : link.platform === "presskit" ? t.projects.presskit
+                        : link.platform;
 
     return (
         <article className="group flex flex-col overflow-hidden rounded-xl border border-white/10 bg-white/[0.03] hover:border-primary/50 transition-colors">
@@ -121,7 +122,7 @@ function GameCard({ game, plays }: { game: Game; plays?: number }) {
 
 export default function GamesPage() {
     const { t } = useLanguage();
-    const [activeCategory, setActiveCategory] = useState<GameCategory>("prototype");
+    const [activeCategory, setActiveCategory] = useState<GameCategory>("developing");
 
     const prototypeIds = t.projects.games_list.filter((g) => g.category === "prototype").map((g) => g.id);
     const playCounts = usePlayCounts(prototypeIds);

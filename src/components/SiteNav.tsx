@@ -25,7 +25,9 @@ export default function SiteNav() {
 
             <nav className="flex items-center gap-4 sm:gap-6 text-sm">
                 {links.map((link) => {
-                    const active = pathname.startsWith(link.href.replace(/\/$/, ""));
+                    // Press kit pages sit under About in the site's structure.
+                    const active = pathname.startsWith(link.href.replace(/\/$/, ""))
+                        || (link.href === "/about/" && pathname.startsWith("/presskit"));
                     return (
                         <Link
                             key={link.href}

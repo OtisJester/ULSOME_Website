@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE } from "@/lib/ogImage";
 import { Playfair_Display, Space_Mono, Inter, Noto_Serif_TC, Noto_Sans_TC } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/lib/i18n";
@@ -52,10 +53,11 @@ export const metadata: Metadata = {
     title: "ULSOME | Precision & Awe",
     description:
       "Indie game development focused on elegant rules and deep reflection.",
-    images: ["/images/logo_full.png"],
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
+    images: [OG_IMAGE.url],
   },
 };
 

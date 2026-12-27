@@ -8,6 +8,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import QRCodeGenerator from "@/components/QRCodeGenerator";
+import PressKitList from "@/components/press/PressKitList";
 
 export default function AboutPage() {
     const { t } = useLanguage();
@@ -298,35 +299,26 @@ export default function AboutPage() {
                     </AnimatePresence>
                 </div>
 
-                {/* Work and contact, below the card */}
-                <section className="w-full max-w-2xl mt-16 grid gap-12">
-                    <div>
-                        <h2 className="font-heading font-bold text-2xl text-white">{t.about.works_title}</h2>
-                        <p className="mt-1 text-white/65 text-sm">{t.about.works_note}</p>
-                        <ul className="mt-5 divide-y divide-white/10 border-y border-white/10">
-                            {t.projects.games_list.map((game) => (
-                                <li key={game.id}>
-                                    <Link
-                                        href="/games/"
-                                        className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 py-3.5 group"
-                                    >
-                                        <span className="font-bold text-white group-hover:text-primary transition-colors">{game.title}</span>
-                                        <span className="text-sm text-white/65">{game.role}</span>
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
+                {/* Every press kit (studio, then each game), each on its own page. */}
+                <PressKitList />
 
-                    <div>
-                        <h2 className="font-heading font-bold text-2xl text-white">{t.about.contact_title}</h2>
-                        <a
-                            href={t.about.website}
-                            className="mt-3 inline-block text-primary hover:text-white transition-colors border-b border-primary/40"
-                        >
-                            {t.about.website.replace(/^https?:\/\//, "")}
-                        </a>
-                    </div>
+                {/* Past experience last: what I did on each project (full cards are on /games/). */}
+                <section className="w-full max-w-4xl mt-20">
+                    <h2 className="font-heading font-bold text-3xl text-white">{t.about.works_title}</h2>
+                    <p className="mt-2 text-white/65 text-sm">{t.about.works_note}</p>
+                    <ul className="mt-6 divide-y divide-white/10 border-y border-white/10">
+                        {t.projects.games_list.map((game) => (
+                            <li key={game.id}>
+                                <Link
+                                    href="/games/"
+                                    className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 py-3.5 group"
+                                >
+                                    <span className="font-bold text-white group-hover:text-primary transition-colors">{game.title}</span>
+                                    <span className="text-sm text-white/65">{game.role}</span>
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
                 </section>
             </div>
 

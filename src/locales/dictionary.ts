@@ -1,6 +1,6 @@
 export type Locale = 'en' | 'zh';
 
-export type GamePlatform = 'steam' | 'android' | 'ios' | 'web';
+export type GamePlatform = 'steam' | 'android' | 'ios' | 'web' | 'presskit';
 
 export interface GameLink {
     platform: GamePlatform;
@@ -28,6 +28,16 @@ export interface Game {
 
 // Structural data shared by every locale — edit links/status/category once here.
 const gamesBase: Omit<Game, 'title' | 'role' | 'description' | 'details' | 'tags'>[] = [
+    {
+        id: "forma-setback",
+        category: "developing",
+        status: "Coming Soon",
+        links: [
+            { platform: 'steam', url: 'https://store.steampowered.com/app/3393020/' },
+            { platform: 'presskit', url: '/presskit/forma-setback/' }
+        ],
+        thumbnailGradient: "from-amber-900 to-slate-900",
+    },
     {
         id: "super-real-ai",
         category: "developing",
@@ -123,10 +133,21 @@ interface GameText {
     description: string;
     details?: string[];
     tags: string[];
+    cover?: string;
 }
 
 const gamesText: Record<Locale, Record<string, GameText>> = {
     en: {
+        "forma-setback": {
+            title: "Forma Setback",
+            role: "Solo Developer",
+            description: "A 2D time-rewind puzzle platformer. Cooperate with yourself within 10 seconds! Here, only you can help yourself: your past self, your present self, or your future self walking backward through time.",
+            details: [
+                "Solo Developer"
+            ],
+            tags: ["Puzzle Platformer", "Time Loop", "Godot", "Steam"],
+            cover: "/presskit/forma-setback/keyart/thumb/forma_setback_header_920x430_en.jpg",
+        },
         "super-real-ai": {
             title: "Super Real AI",
             role: "Game Design",
@@ -222,6 +243,16 @@ const gamesText: Record<Locale, Record<string, GameText>> = {
         },
     },
     zh: {
+        "forma-setback": {
+            title: "逆時筆記 Forma Setback",
+            role: "獨立開發",
+            description: "2D 時間回溯解謎平台遊戲。在 10 秒之內與自己同行！在這裡，只有你能幫助自己：過去的你、現在的你，或是逆行時間而來的未來的你",
+            details: [
+                "獨立開發"
+            ],
+            tags: ["2D平台解謎", "時間回溯", "Godot", "Steam"],
+            cover: "/presskit/forma-setback/keyart/thumb/forma_setback_header_920x430_zh_TW.jpg",
+        },
         "super-real-ai": {
             title: "Super Real AI",
             role: "遊戲設計",
@@ -339,11 +370,15 @@ export const dictionary = {
             headline: 'Simple rules.\nGames that run deep.',
             intro: 'The indie studio of Otis Chang. Level and puzzle design on OPUS: Echo of Starsong and ARIE: Moonprayer; now building new ideas as prototypes you can play right in the browser.',
             cta_play: 'Play the latest prototype',
+            cta_steam: 'Wishlist on Steam',
             cta_projects: 'See all work',
             cta_about: 'About',
             playable: 'Play in browser',
             in_dev: 'In development',
             shipped: 'Shipped work',
+            steam_section: 'On Steam',
+            prototypes_section: 'Playable Prototypes',
+            view_all: 'All work →',
         },
         about: {
             title: 'About',
@@ -351,7 +386,7 @@ export const dictionary = {
             name: 'Otis Chang',
             role: 'Game Designer & Systems Architect',
             motto: 'Craft sharp, elegant games where simple rules change everything.',
-            works_title: 'Work',
+            works_title: 'Past Experience',
             works_note: 'Projects I have worked on, and my part in each.',
             contact_title: 'Website',
             website: 'https://ulsome.com',
@@ -373,6 +408,7 @@ export const dictionary = {
             plays: 'plays',
             steam: 'Steam page',
             android: 'Google Play',
+            presskit: 'Press Kit',
             games_list: buildGamesList('en'),
         },
         blog: {
@@ -429,11 +465,15 @@ export const dictionary = {
             headline: '規則極簡，\n越玩越深的遊戲。',
             intro: 'Otis Chang 的獨立遊戲工作室。參與過《OPUS：龍脈常歌》《月詠》的關卡與謎題設計，現在把新點子做成可以直接在瀏覽器裡玩的原型。',
             cta_play: '玩最新原型',
+            cta_steam: '加入 Steam 願望清單',
             cta_projects: '看全部作品',
             cta_about: '關於',
             playable: '可直接遊玩',
             in_dev: '開發中',
             shipped: '參與作品',
+            steam_section: 'Steam 作品',
+            prototypes_section: '網頁可玩原型',
+            view_all: '看全部作品 →',
         },
         about: {
             title: '關於',
@@ -441,7 +481,7 @@ export const dictionary = {
             name: 'Otis Chang',
             role: '遊戲設計師 & 系統架構師',
             motto: '打造銳利而優雅的遊戲，讓簡單的規則改變一切。',
-            works_title: '作品',
+            works_title: '過去經歷',
             works_note: '參與過的專案，以及我在其中負責的部分。',
             contact_title: '官方網站',
             website: 'https://ulsome.com',
@@ -463,6 +503,7 @@ export const dictionary = {
             plays: '次遊玩',
             steam: 'Steam 頁面',
             android: 'Google Play',
+            presskit: '媒體資料',
             games_list: buildGamesList('zh'),
         },
         blog: {

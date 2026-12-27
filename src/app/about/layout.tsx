@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE } from "@/lib/ogImage";
 
 export const metadata: Metadata = {
   title: "About — Otis Chang",
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "About — Otis Chang | ULSOME",
     url: "/about",
+    images: [OG_IMAGE],
   },
 };
 
