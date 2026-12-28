@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>GRIDLOCK 1984｜高壓調度 — ULSOME</title>
+  <meta name="description" content="以阿貝爾沙堆模型打造的電力調度解謎與雙局對弈原型：拉閘卸載、併聯護站，讓金色核心區復電並防止紅色變電所過載。" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="shell">
+    <!-- Compact Dispatch Header -->
+    <header class="topbar">
+      <div class="brand-group">
+        <a href="/games/" class="back-link" aria-label="返回作品列表">← 返回作品</a>
+        <span class="brand-icon" aria-hidden="true">⚡</span>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title mono">GRIDLOCK 1984</h1>
+            <span class="brand-zh">高壓調度</span>
+          </div>
+          <p class="brand-sub">復電目標 · 拉閘卸載 · 併聯防爆</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <nav class="mode-tabs" aria-label="遊戲模式">
+          <button type="button" data-mode="puzzle" class="mode-btn active">調度任務</button>
+          <button type="button" data-mode="duel" class="mode-btn">雙局對弈</button>
+          <button type="button" data-mode="sandbox" class="mode-btn">電網壓測</button>
+        </nav>
+        <button type="button" id="themeBtn" class="icon-btn" title="切換深／淺色主題" aria-label="切換主題">☀</button>
+        <button type="button" id="audioBtn" class="icon-btn" title="切換音效" aria-label="切換音效">🔊</button>
+        <button type="button" id="xrayBtn" class="icon-btn" title="顯示或隱藏拓撲狀態">Σ 拓撲</button>
+      </div>
+    </header>
+
+    <!-- Stage Selector Strip -->
+    <div id="stageStrip" class="stage-strip">
+      <div class="stage-groups">
+        <span class="stage-label">教學</span>
+        <div id="tutorialPills" class="pill-row"></div>
+        <span class="stage-divider" aria-hidden="true"></span>
+        <span class="stage-label">任務</span>
+        <div id="challengePills" class="pill-row"></div>
+      </div>
+      <div id="progressBadge" class="progress-badge mono">復電 0 / 9</div>
+    </div>
+
+    <!-- Full-Width Hero Dispatch Board -->
+    <section class="arena-card">
+      <div id="canvasWrap" class="canvas-wrap">
+        <canvas id="gameCanvas"></canvas>
+        <div id="shatterFlash" class="shatter-flash"></div>
+
+        <!-- TOP-LEFT FLOATING HUD -->
+        <div class="hud-tl">
+          <!-- Puzzle HUD -->
+          <div id="hudPuzzle" class="hud-group">
+            <div class="hud-chip">
+              <span id="hudStageTag" class="stage-tag mono">教學 01</span>
+              <span id="hudStageName" class="stage-name">連鎖復電</span>
+            </div>
+            <div id="chipToggle" class="hud-chip mono">
+              <span>⏻ 閘刀</span><span id="hudToggleVal">0/0</span>
+            </div>
+            <div id="chipSpark" class="hud-chip mono">
+              <span>⚡ 送電</span><span id="hudSparkVal">1/1</span>
+            </div>
+            <div id="hudTargets" class="hud-chip hud-targets"></div>
+          </div>
+
+          <!-- Duel HUD (Digital Segmented LED Cell Bar) -->
+          <div id="hudDuel" class="hud-group hidden">
+            <div class="hud-chip duel-board mono">
+              <div class="duel-score-side">
+                <span class="muted">我方</span>
+                <span id="duelPlayerScore" class="duel-score-num">0</span>
+                <span class="muted">/8</span>
+              </div>
+              <div class="core-leds-wrap">
+                <span class="core-label">主變</span>
+                <div id="duelCoreLeds" class="core-leds"></div>
+                <span id="duelCoreText">2/6</span>
+              </div>
+              <div class="duel-score-side">
+                <span id="duelAiScore" class="duel-score-num">0</span>
+                <span class="muted">AI</span>
+              </div>
+            </div>
+            <span id="duelTurnBadge" class="turn-badge">我方調度</span>
+            <span id="duelKoBadge" class="ko-badge mono hidden"></span>
+          </div>
+
+          <!-- Sandbox HUD -->
+          <div id="hudSandbox" class="hud-group interactive hidden">
+            <button type="button" id="sbGridBtn" class="sb-btn">5×5 城網</button>
+            <button type="button" id="sbWheelBtn" class="sb-btn">13 站環網</button>
+            <button type="button" id="sbDrop10Btn" class="sb-btn primary">+10 湧浪</button>
+            <button type="button" id="sbAutoBtn" class="sb-btn">自動</button>
+            <button type="button" id="sbHeatmapBtn" class="sb-btn">負載熱圖</button>
+            <button type="button" id="sbResetBtn" class="sb-btn">重置</button>
+          </div>
+        </div>
+
+        <!-- TOP-RIGHT FLOATING CONTROLS -->
+        <div class="hud-tr">
+          <div id="ctrlPuzzle" class="hud-group interactive">
+            <button type="button" id="undoBtn" class="ctrl-btn">↩ 復原</button>
+            <button type="button" id="resetBtn" class="ctrl-btn">↻ 重置</button>
+            <button type="button" id="hintBtn" class="ctrl-btn">💡 提示</button>
+          </div>
+          <div id="ctrlDuel" class="hud-group interactive hidden">
+            <button type="button" id="duelResetBtn" class="ctrl-btn">↻ 重開</button>
+          </div>
+        </div>
+
+        <!-- Floating Hint Toast -->
+        <div id="hintToast" class="hint-toast hidden" aria-live="polite">
+          <span class="hint-dot"></span>
+          <span id="hintToastText"></span>
+        </div>
+
+        <!-- Sandbox Mini Histogram -->
+        <div id="sbHistBox" class="sb-hist-box hidden">
+          <div class="sb-hist-head">
+            <span>跳電規模分布</span>
+            <span id="sbStatsLine" class="mono muted">浪0 · 大0</span>
+          </div>
+          <div id="sbHist" class="sb-hist-bars"></div>
+          <div class="sb-hist-labels mono">
+            <span>1</span><span>2-3</span><span>4-7</span><span>8-15</span><span>16+</span>
+          </div>
+        </div>
+
+        <!-- BOTTOM-CENTER FLOATING OBJECTIVE / DISPATCH LOG -->
+        <div id="bottomPillWrap" class="bottom-pill-wrap">
+          <div id="bottomPill" class="bottom-pill"></div>
+        </div>
+
+        <!-- CENTER RESULT MODAL -->
+        <div id="modalOverlay" class="modal-overlay hidden">
+          <div class="modal-card">
+            <div id="modalIcon" class="modal-icon">⚡</div>
+            <div>
+              <div id="modalTitle" class="modal-title"></div>
+              <div id="modalSub" class="modal-sub"></div>
+            </div>
+            <div id="modalStats" class="modal-stats mono"></div>
+            <p id="modalInsight" class="modal-insight"></p>
+            <div id="modalActions" class="modal-actions"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Electrical Legend Strip -->
+      <div class="legend-bar">
+        <div class="legend-items">
+          <span class="legend-item"><span class="sw-circle"></span>中繼站（點送電）</span>
+          <span class="legend-item"><span class="sw-diamond"></span>核心區（充飽復電）</span>
+          <span class="legend-item"><span class="sw-hex"></span>危急變電所（禁滿載）</span>
+          <span class="legend-item"><span class="sw-breaker"></span>閘刀（拉閘 −1）</span>
+          <span class="legend-item"><span class="sw-dash"></span>備用線（併聯 +1）</span>
+          <span class="legend-item mono">⏚ 接地</span>
+        </div>
+        <span id="hoverBadge" class="hover-badge mono"></span>
+      </div>
+    </section>
+
+    <!-- Collapsible Topology / Math Drawer (OFF by default) -->
+    <section id="mathDrawer" class="math-drawer hidden">
+      <div class="math-head">
+        <div class="mono"><strong>c = c₀ + b − Δ′(Eₜ) u</strong> <span id="mathTotals" class="muted"></span></div>
+        <span id="mathCritBadge" class="mono"></span>
+      </div>
+      <div class="math-grid mono">
+        <div class="math-cell">負載 c = <span id="mathVecC"></span></div>
+        <div class="math-cell">乘載 d = <span id="mathVecD"></span></div>
+        <div class="math-cell">跳電 u = <span id="mathVecU"></span></div>
+        <div class="math-cell">接地瀉流 = <span id="mathSink">0</span></div>
+      </div>
+    </section>
+  </div>
+
+  <noscript>這個遊戲需要 JavaScript。</noscript>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

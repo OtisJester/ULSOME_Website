@@ -125,6 +125,16 @@ const gamesBase: Omit<Game, 'title' | 'role' | 'description' | 'details' | 'tags
         thumbnailGradient: "from-indigo-800 to-stone-700",
         cover: "/images/play/loopline.jpg",
     },
+    {
+        id: "gridlock-1984",
+        category: "prototype",
+        status: "Released",
+        links: [
+            { platform: 'web', url: '/play/gridlock-1984/index.html' }
+        ],
+        thumbnailGradient: "from-amber-700 to-slate-900",
+        cover: "/images/play/gridlock-1984.svg",
+    },
 ];
 
 interface GameText {
@@ -241,6 +251,17 @@ const gamesText: Record<Locale, Record<string, GameText>> = {
             ],
             tags: ["Puzzle", "Drawing", "Canvas", "Web Playable"],
         },
+        "gridlock-1984": {
+            title: "GRIDLOCK 1984",
+            role: "Solo Design & Prototype",
+            description: "A high-voltage power-grid puzzle & tactical duel built on the Abelian Sandpile model. Trip breakers to shed load and trigger surge cascades, bridge standby lines to shield overloaded red substations, and restore every gold power core.",
+            details: [
+                "3 Guided Tutorials + 6 Strictly Unique-Solution Dispatch Puzzles",
+                "Dual-Action Mode: Trip/Bridge Transmission Lines (−1/+1 Capacity) or Inject Power",
+                "2-Player Turn-Based Duel vs 2-Ply AI (with Ko Breaker Lock) & Live Grid Stress Lab"
+            ],
+            tags: ["Puzzle", "Tactics", "Graph Theory", "Web Playable"],
+        },
     },
     zh: {
         "forma-setback": {
@@ -345,6 +366,17 @@ const gamesText: Record<Locale, Record<string, GameText>> = {
                 "20 關由參考解生成，全部驗證可解"
             ],
             tags: ["解謎", "畫線", "原型", "網頁可玩"],
+        },
+        "gridlock-1984": {
+            title: "高壓調度 GRIDLOCK 1984",
+            role: "獨立設計與開發",
+            description: "以阿貝爾沙堆模型打造的電力調度解謎與雙局對弈原型：拉開閘刀降低乘載上限、觸發連鎖湧浪替金色核心區復電，並合上備用線路併聯擴容，保護紅色危急變電所絕不爆站。",
+            details: [
+                "3 關畫布引導教學 ＋ 6 關嚴格唯一順序解調度任務",
+                "改邊控圖機制：拉閘卸載（−1 乘載）／併聯護站（+1 乘載）與送電湧浪",
+                "雙局人機對弈（含 1 回合鎖閘與 2-ply 推演 AI）＆ 電網壓測實驗室"
+            ],
+            tags: ["解謎", "策略", "圖論", "原型", "網頁可玩"],
         },
     },
 };
