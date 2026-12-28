@@ -1,5 +1,5 @@
 // 關卡定義。目標點由「參考解」模擬後沿路徑取點產生，保證每關都可解。
-// pick：完整路徑上的索引（0..筆劃點數 為畫線階段，之後為播放的每一步）
+// picks：[第幾份複本（0＝畫的那一筆）, 複本內的比例 0..1]
 import { simulate, feedStroke, H, W, STEP } from './sim.js';
 
 // 參考解能畫出的完整步數 → 該關墨水長度
@@ -20,6 +20,11 @@ const path = (...parts) => parts.flat();
 const TARGET_R = 24;
 const dot = (x, y, r = 16) => ({ x, y, r });
 const wall = (x0, y0, x1, y1) => ({ a: { x: x0, y: y0 }, b: { x: x1, y: y1 } });
+const ringDots = (cx, cy, r, count, startDeg, dotR = 14) =>
+  Array.from({ length: count }, (_, i) => {
+    const a = ((startDeg + (360 / count) * i) * Math.PI) / 180;
+    return dot(Math.round(cx + r * Math.cos(a)), Math.round(cy + r * Math.sin(a)), dotR);
+  });
 
 export const RULE_TEXT = {
   none: { name: '不變', desc: '每次重複都與原筆劃相同' },
@@ -27,178 +32,215 @@ export const RULE_TEXT = {
   rotate: { name: '旋轉', desc: '每次重複再旋轉' },
 };
 
+export const CHAPTERS = [
+  { id: 1, name: '起筆', subtitle: '平移與形狀' },
+  { id: 2, name: '鏡像', subtitle: '沿軸左右翻轉' },
+  { id: 3, name: '旋轉', subtitle: '封閉幾何與花紋' },
+  { id: 4, name: '反彈牆', subtitle: '折光與逆轉' },
+  { id: 5, name: '傳送門', subtitle: '躍遷與終章交匯' },
+];
+
 // picks：[第幾份複本（0＝畫的那一筆）, 複本內的比例 0..1]
 const DEFS = [
-  // ---------- 第 1 章：平移（不變）基礎（第 1–2 關） ----------
+  // ---------- 第 1 章：起筆（平移與形狀，第 1–4 關） ----------
   {
-    name: '起筆', rule: { type: 'none' },
-    hint: '在任意處下筆，墨水用完軌跡就會從終點開始重複。左右兩側會反彈。',
-    solution: line(110, 130, 205, 185, 2),
-    picks: [[0, 0.5], [2, 0.5], [4, 0.5], [6, 0.5]],
-    obstacles: [dot(470, 120, 18), dot(150, 520, 18), dot(300, 760, 18)],
-  },
-  {
-    name: '鋸齒', rule: { type: 'none' },
-    hint: '直線過不去，試著畫出會轉彎的形狀。',
-    solution: path(line(60, 280, 120, 400, 2), line(120, 400, 180, 280, 2)),
-    picks: [[1, 0.5], [2, 0], [2, 0.5], [3, 0], [3, 0.5]],
-    obstacles: [dot(240, 316, 10), dot(360, 316, 10), dot(480, 316, 10)],
-  },
-  // ---------- 第 2 章：鏡像基礎（第 3–5 關） ----------
-  {
-    name: '蛇行', rule: { type: 'mirror' },
-    hint: '鏡像：每次重複時，形狀會沿「起點→終點」的方向左右翻轉。',
-    solution: arc(110, 150, 45, 195, 15, 48),
-    picks: [[1, 0.5], [2, 0.5], [4, 0.5], [6, 0.5]],
-  },
-  {
-    name: '倒影', rule: { type: 'mirror' },
-    hint: '弧線鏡像後會左右擺動，試著繞過中間的黑點。',
-    solution: arc(300, 170, 50, -90, -270, 64),
-    picks: [[1, 0.5], [2, 0.5], [3, 0.5], [4, 0.5], [5, 0.5]],
-    obstacles: [dot(300, 270, 11), dot(300, 470, 11), dot(300, 670, 11)],
-  },
-  {
-    name: '階梯', rule: { type: 'mirror' },
-    hint: '一筆轉角，鏡像後會變成大小交錯的階梯。',
-    solution: path(line(90, 100, 160, 100, 2), line(160, 100, 160, 170, 2)),
-    picks: [[1, 0.5], [2, 0.5], [3, 0.5], [5, 0.5], [6, 0.5]],
-    obstacles: [dot(230, 300, 12), dot(370, 440, 12), dot(510, 580, 12), dot(230, 170, 12), dot(510, 450, 12)],
-  },
-  // ---------- 第 3 章：旋轉閉合（第 6–12 關） ----------
-  {
-    name: '四方', rule: { type: 'rotate', deg: 90 },
-    hint: '旋轉：每次重複再順時針轉 90°。軌跡會繞成封閉的圖形。',
-    solution: line(200, 330, 400, 330, 2),
+    chapter: 1, name: '延伸', rule: { type: 'none' }, edgeBounce: false,
+    reveal: { badge: '基礎操作', title: '一筆重複', desc: '畫完墨水後，筆劃會從終點照原樣不斷延伸。', demo: 'none' },
+    hint: '在任意處下筆，墨水用完軌跡就會從終點照原樣延伸。',
+    solution: line(100, 450, 200, 450, 2),
     picks: [[0, 0.5], [1, 0.5], [2, 0.5], [3, 0.5]],
-    obstacles: [dot(300, 430, 22), dot(300, 230, 14), dot(300, 630, 14), dot(100, 430, 14), dot(500, 430, 14)],
+    obstacles: [],
+  },
+  {
+    chapter: 1, name: '繞道', rule: { type: 'none' }, edgeBounce: false,
+    reveal: { badge: '新機制', title: '障礙與彎曲', desc: '碰到黑點會消失。試著畫出弧線，它會帶著同樣的彎度一路跳過去。', demo: 'obstacle' },
+    hint: '直線會撞上黑點，試著畫出一道拱形跳過去。',
+    solution: arc(140, 450, 60, 180, 360, 48),
+    picks: [[0, 0], [1, 0], [2, 0], [3, 0]],
+    obstacles: [dot(140, 450, 18), dot(260, 450, 18), dot(380, 450, 18), dot(500, 450, 18)],
+  },
+  {
+    chapter: 1, name: '借邊', rule: { type: 'none' }, edgeBounce: true,
+    reveal: { badge: '新機制', title: '左右邊界反彈', desc: '左右兩側的邊框會反彈軌跡，利用斜角把線導向另一邊。', demo: 'edge' },
+    hint: '左右邊界會反彈軌跡，試著斜畫撞向右邊界。',
+    solution: line(140, 190, 244, 250, 2),
+    picks: [[1, 0.5], [3, 0.5], [5, 0.5], [7, 0.5]],
+    obstacles: [dot(300, 460, 20), dot(160, 400, 18)],
+  },
+  {
+    chapter: 1, name: '折返', rule: { type: 'none' }, edgeBounce: true,
+    hint: '善用左右邊界連續兩次反彈，在黑點之間切出 Z 字路線。',
+    solution: line(160, 120, 264, 180, 2),
+    picks: [[2, 0.5], [5, 0.5], [8, 0.5], [11, 0.5]],
+    obstacles: [dot(310, 390, 18), dot(450, 200, 18), dot(150, 480, 18), dot(300, 660, 18)],
+  },
+
+  // ---------- 第 2 章：鏡像（沿軸左右翻轉，第 5–7 關） ----------
+  {
+    chapter: 2, name: '波紋', rule: { type: 'mirror' },
+    reveal: { badge: '新規則', title: '重複規則：鏡像', desc: '每次重複時，形狀會沿「起點→終點」的方向左右翻轉。', demo: 'mirror' },
+    hint: '向下畫一道弧線，鏡像會讓它自動左右交替擺動。',
+    solution: arc(300, 195, 55, -90, 90, 48),
+    picks: [[0, 0.5], [1, 0.5], [2, 0.5], [3, 0.5], [4, 0.5]],
+    obstacles: [],
+  },
+  {
+    chapter: 2, name: '穿針', rule: { type: 'mirror' },
+    hint: '控制弧線的彎度，讓波紋緊貼中軸黑點兩側穿過去。',
+    solution: arc(300, 165, 55, -90, 90, 48),
+    picks: [[0, 0.5], [1, 0.5], [2, 0.5], [3, 0.5], [4, 0.5]],
+    obstacles: [dot(300, 165, 14), dot(300, 275, 14), dot(300, 385, 14), dot(300, 495, 14), dot(300, 605, 14)],
+  },
+  {
+    chapter: 2, name: '階梯', rule: { type: 'mirror' },
+    hint: '畫出一個直角轉彎，鏡像後會沿著斜線展開成階梯。',
+    solution: path(line(90, 140, 170, 140, 2), line(170, 140, 170, 220, 2)),
+    picks: [[1, 0.5], [2, 0.5], [3, 0.5], [4, 0.5], [5, 0.5]],
+    obstacles: [dot(130, 180, 14), dot(210, 260, 14), dot(290, 340, 14), dot(370, 420, 14), dot(450, 500, 14)],
+  },
+
+  // ---------- 第 3 章：旋轉（封閉幾何與花紋，第 8–11 關） ----------
+  {
+    chapter: 3, name: '四方', rule: { type: 'rotate', deg: 90 },
+    reveal: { badge: '新規則', title: '重複規則：旋轉 90°', desc: '每次重複再順時針轉 90°，一條線就能繞成封閉圖形。', demo: 'rotate' },
+    hint: '旋轉 90°：畫出一條邊，它會自動順時針繞成正方形。',
+    solution: line(190, 340, 410, 340, 2),
+    picks: [[0, 0.5], [1, 0.5], [2, 0.5], [3, 0.5]],
+    centerObstacle: 32,
+    obstacles: [],
     maxCopies: 10,
   },
   {
-    name: '六角', rule: { type: 'rotate', deg: 60 },
-    hint: '旋轉 60°：六次繞一圈。墨水長度就是每一邊的長度。',
-    solution: line(225, 260, 375, 260, 2),
-    picks: [[1, 0.5], [2, 0.5], [3, 0.5], [4, 0.5], [5, 0.5]],
-    centerObstacle: 40,
-    maxCopies: 14,
-  },
-  {
-    name: '三葉', rule: { type: 'rotate', deg: 120 },
-    hint: '彎曲的筆劃旋轉後會長出花瓣。',
-    solution: arc(250, 400, 60, 180, 360, 64),
+    chapter: 3, name: '三瓣', rule: { type: 'rotate', deg: 120 },
+    hint: '旋轉 120°：直線會撞到內側黑點，試著向外畫出拱形花瓣。',
+    solution: arc(300, 380, 80, 180, 360, 48),
     picks: [[0, 0.5], [1, 0.5], [2, 0.5]],
-    centerObstacle: 22,
+    obstacles: [dot(300, 380, 16), dot(340, 449, 16), dot(260, 449, 16)],
     maxCopies: 12,
   },
   {
-    name: '四葉', rule: { type: 'rotate', deg: 90 },
-    hint: '一道拱形，轉四次就是一朵花。',
-    solution: arc(250, 380, 55, 180, 360, 64),
-    picks: [[0, 0.5], [1, 0.5], [2, 0.5], [3, 0.5]],
-    centerObstacle: 26,
-    maxCopies: 12,
-  },
-  {
-    name: '對望', rule: { type: 'rotate', deg: 180 },
-    hint: '旋轉 180°：第二次重複會倒著走回來，兩次就閉合。',
-    solution: path(arc(250, 400, 100, 180, 270, 32), line(250, 300, 410, 300, 2)),
-    picks: [[0, 0.75], [1, 0.25], [1, 0.75]],
-    centerObstacle: 20,
-    maxCopies: 10,
-  },
-  {
-    name: '五瓣', rule: { type: 'rotate', deg: 72 },
-    hint: '尖角朝內，轉一圈會變成一朵星形花。',
-    solution: path(line(150, 250, 250, 300, 2), line(250, 300, 350, 250, 2)),
-    picks: [[1, 0.5], [2, 0.5], [3, 0.5], [4, 0.5]],
-    centerObstacle: 22,
+    chapter: 3, name: '五瓣', rule: { type: 'rotate', deg: 72 },
+    hint: '旋轉 72°：外側黑點擋住了直線，向內凹一個 V 字就能繞成五瓣星花。',
+    solution: path(line(200, 280, 300, 340, 2), line(300, 340, 400, 280, 2)),
+    picks: [[0, 0.5], [1, 0.5], [2, 0.5], [3, 0.5], [4, 0.5]],
+    centerObstacle: 28,
+    obstacles: ringDots(300, 418, 138, 5, -90, 14),
     maxCopies: 14,
   },
   {
-    name: '星芒', rule: { type: 'rotate', deg: 144 },
-    hint: '旋轉 144°，五次之後回到起點。',
-    solution: line(140, 330, 460, 330, 2),
+    chapter: 3, name: '星芒', rule: { type: 'rotate', deg: 144 },
+    hint: '旋轉 144°：五次之後回到起點，一條橫線就能織出五角星。',
+    solution: line(140, 380, 460, 380, 2),
     picks: [[1, 0], [2, 0], [3, 0], [4, 0]],
     centerObstacle: 26,
+    obstacles: [],
     maxCopies: 12,
   },
-  // ---------- 第 4 章：傳送門與反彈牆（第 13–17 關） ----------
+
+  // ---------- 第 4 章：反彈牆（折光與逆轉，第 12–15 關） ----------
   {
-    name: '門', rule: { type: 'none' },
-    hint: '傳送門：從一端進入，從另一端出來，方向不變。',
-    solution: line(100, 105, 200, 163, 2),
-    portals: [{ a: { x: 300, y: 220 }, b: { x: 140, y: 560 }, r: 32 }],
-    picks: [[3, 0.6], [5, 0.5], [7, 0.5], [8, 0.7]],
-    obstacles: [dot(395, 276, 16), dot(455, 311, 16), dot(515, 346, 16), dot(575, 380, 16),
-      dot(60, 480, 14), dot(140, 470, 14), dot(220, 480, 14), dot(300, 500, 14)],
+    chapter: 4, name: '折光', rule: { type: 'none' },
+    reveal: { badge: '新機制', title: '反彈牆', desc: '青綠色的牆會把之後的軌跡整個鏡射反彈。畫線時不能穿過牆。', demo: 'wall' },
+    hint: '水平射向 45° 斜牆，讓反彈牆把軌跡垂直折向下方目標。',
+    solution: line(100, 210, 210, 210, 2),
+    walls: [wall(380, 130, 520, 270)],
+    picks: [[1, 0.5], [3, 0.5], [5, 0.5], [7, 0.5]],
+    obstacles: [dot(260, 370, 20), dot(260, 490, 20), dot(350, 320, 18)],
   },
   {
-    name: '漏斗', rule: { type: 'none' },
-    hint: '反彈牆：斜牆會把之後的軌跡整個鏡射，導向另一邊。',
-    solution: path(line(90, 110, 130, 130, 2), line(130, 130, 170, 156, 2)),
-    walls: [wall(420, 220, 470, 400), wall(160, 600, 360, 680)],
-    picks: [[2, 0.5], [5, 0.75], [7, 0.5], [11, 0.5]],
+    chapter: 4, name: '雙鏡', rule: { type: 'none' },
+    hint: '連續借用兩面斜牆折向，繞過中央障礙區。',
+    solution: line(90, 170, 200, 170, 2),
+    walls: [wall(390, 90, 530, 230), wall(530, 550, 390, 690)],
+    picks: [[1, 0.5], [4, 0.5], [6, 0.5], [9, 0.5], [10, 0.5]],
+    obstacles: [dot(260, 330, 20), dot(260, 460, 20), dot(360, 395, 20)],
   },
   {
-    name: '反彈', rule: { type: 'mirror' },
-    hint: '鏡像加上反彈牆：撞牆時方向會再翻轉一次。',
-    solution: arc(140, 140, 40, -135, 45, 40),
-    walls: [wall(430, 330, 430, 500), wall(90, 700, 300, 700)],
-    picks: [[2, 0.5], [4, 0.5], [6, 0.5], [8, 0.5], [10, 0.5]],
-    obstacles: [dot(520, 520, 16), dot(560, 470, 16), dot(40, 790, 16), dot(110, 760, 16)],
+    chapter: 4, name: '迴廊', rule: { type: 'mirror' },
+    hint: '鏡像搭配反彈牆：讓斜向波紋在牆面折返並閃過障礙。',
+    solution: arc(250, 170, 44, -135, 45, 44),
+    walls: [wall(440, 240, 440, 510), wall(150, 490, 150, 790)],
+    picks: [[1, 0.5], [3, 0.5], [5, 0.5], [7, 0.5], [9, 0.5]],
+    obstacles: [dot(300, 415, 16), dot(300, 635, 16)],
   },
   {
-    name: '走廊', rule: { type: 'mirror' },
-    hint: '兩道牆之間來回反彈，把握好起始角度。',
-    solution: path(line(240, 120, 280, 150, 2), line(280, 150, 290, 207, 2)),
-    walls: [wall(200, 100, 200, 820), wall(400, 100, 400, 820)],
-    picks: [[2, 0.25], [4, 0.5], [5, 0.75], [6, 0.25], [8, 0.5]],
+    chapter: 4, name: '逆轉', rule: { type: 'rotate', deg: 90 },
+    reveal: { badge: '機制交會', title: '旋轉遇上反彈牆', desc: '旋轉中的軌跡撞到牆後，順時針會反轉成逆時針，在另一側展開對稱圖形。', demo: 'rotateWall' },
+    hint: '試著從左下方往上畫，讓順時針方框撞上斜牆後翻成逆時針。',
+    solution: line(160, 630, 160, 450, 2),
+    walls: [wall(220, 410, 300, 490)],
+    picks: [[0, 0.5], [2, 0.25], [3, 0.5], [4, 0.5], [7, 0.5]],
+    obstacles: [dot(220, 565, 16), dot(370, 435, 16)],
+    maxCopies: 14,
+  },
+
+  // ---------- 第 5 章：傳送門（躍遷與終章交匯，第 16–20 關） ----------
+  {
+    chapter: 5, name: '躍遷', rule: { type: 'none' },
+    reveal: { badge: '新機制', title: '傳送門', desc: '從一端進入會從另一端出來，前進方向保持不變。', demo: 'portal' },
+    hint: '穿過紫色傳送門，直接越過中間的黑點防線。',
+    solution: line(90, 210, 200, 210, 2),
+    portals: [{ a: { x: 430, y: 210 }, b: { x: 110, y: 610 }, r: 34 }],
+    picks: [[1, 0.5], [4, 0.5], [5, 0.5], [6, 0.5]],
+    obstacles: [dot(90, 410, 20), dot(195, 410, 20), dot(300, 410, 20), dot(405, 410, 20), dot(510, 410, 20)],
   },
   {
-    name: '雙門', rule: { type: 'none' },
-    hint: '兩組傳送門。先想好線會從哪個門出來。',
-    solution: line(80, 120, 160, 166, 2),
+    chapter: 5, name: '雙門', rule: { type: 'none' },
+    hint: '紫門進、橘門接力，一次把三層目標全部串起來。',
+    solution: line(80, 160, 190, 160, 2),
     portals: [
-      { a: { x: 260, y: 224 }, b: { x: 120, y: 470 }, r: 30 },
-      { a: { x: 300, y: 576 }, b: { x: 360, y: 150 }, r: 30 },
+      { a: { x: 440, y: 160 }, b: { x: 100, y: 450 }, r: 34 },
+      { a: { x: 450, y: 450 }, b: { x: 100, y: 740 }, r: 34 },
     ],
-    picks: [[3, 0.5], [5, 0.5], [8, 0.5], [11, 0.5]],
-    obstacles: [dot(330, 265, 16), dot(390, 300, 16), dot(450, 335, 16)],
+    picks: [[1, 0.5], [4, 0.5], [5, 0.5], [8, 0.5], [9, 0.5]],
+    obstacles: [dot(140, 305, 18), dot(300, 305, 18), dot(460, 305, 18), dot(140, 595, 18), dot(300, 595, 18), dot(460, 595, 18)],
   },
-  // ---------- 第 5 章：綜合應用與壓軸（第 18–20 關） ----------
   {
-    name: '迴旋門', rule: { type: 'rotate', deg: 90 },
-    hint: '旋轉加上傳送門：圖形會被搬到另一個地方繼續畫。',
-    solution: line(120, 160, 280, 160, 2),
-    portals: [{ a: { x: 280, y: 240 }, b: { x: 380, y: 560 }, r: 22 }],
-    picks: [[2, 0.5], [3, 0.5], [4, 0.5], [6, 0.5], [7, 0.5]],
-    obstacles: [dot(330, 560, 16), dot(200, 240, 16)],
+    chapter: 5, name: '渡波', rule: { type: 'mirror' },
+    hint: '讓鏡像波紋從上方墜入傳送門，在右側繼續左右擺動。',
+    solution: arc(175, 165, 50, -90, 90, 48),
+    portals: [{ a: { x: 175, y: 415 }, b: { x: 425, y: 240 }, r: 34 }],
+    picks: [[0, 0.5], [1, 0.5], [2, 0.5], [4, 0.5], [5, 0.5], [6, 0.5]],
+    obstacles: [dot(175, 165, 12), dot(175, 265, 12), dot(175, 365, 12), dot(425, 390, 12), dot(425, 490, 12), dot(425, 590, 12)],
+  },
+  {
+    chapter: 5, name: '迴旋門', rule: { type: 'rotate', deg: 90 },
+    hint: '旋轉加上傳送門：方框的一邊被傳送到遠處繼續旋轉。',
+    solution: line(110, 190, 280, 190, 2),
+    portals: [{ a: { x: 280, y: 275 }, b: { x: 420, y: 540 }, r: 34 }],
+    picks: [[0, 0.5], [2, 0.5], [3, 0.5], [4, 0.5], [6, 0.5]],
+    obstacles: [dot(195, 275, 18), dot(335, 540, 18)],
     maxCopies: 14,
   },
   {
-    name: '三角門', rule: { type: 'rotate', deg: 120 },
-    hint: '三角形的一角被傳送門切開，圖形會在別處長出來。',
-    solution: line(160, 200, 340, 200, 2),
-    portals: [{ a: { x: 300, y: 270 }, b: { x: 360, y: 620 }, r: 24 }],
-    picks: [[2, 0.25], [3, 0.75], [5, 0.5]],
-    maxCopies: 16,
-  },
-  {
-    name: '八芒', rule: { type: 'rotate', deg: 135 },
-    hint: '最後一關：旋轉 135°，八次之後回到起點。',
-    solution: line(150, 300, 450, 300, 2),
-    picks: [[1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0]],
-    centerObstacle: 30,
-    maxCopies: 18,
+    chapter: 5, name: '迴線', rule: { type: 'rotate', deg: 90 },
+    reveal: { badge: '終章', title: '最終試煉：迴線', desc: '結合旋轉、反彈牆逆轉與傳送門躍遷，一筆貫穿全場。', demo: 'rotateWall' },
+    hint: '最終關：先以旋轉撞上斜牆逆轉方向，再借傳送門躍入下方收尾。',
+    solution: line(160, 450, 160, 270, 2),
+    walls: [wall(220, 230, 300, 310)],
+    portals: [{ a: { x: 436, y: 260 }, b: { x: 436, y: 720 }, r: 34 }],
+    picks: [[0, 0.5], [2, 0.5], [4, 0.5], [5, 0.5], [6, 0.5]],
+    obstacles: [dot(220, 385, 16), dot(360, 260, 16), dot(350, 720, 18)],
+    maxCopies: 14,
   },
 ];
 
 export function buildLevels() {
   return DEFS.map((def, n) => {
     const base = {
-      id: n + 1, name: def.name, rule: def.rule, ink: inkOf(def.solution), hint: def.hint,
-      walls: def.walls || [], portals: def.portals || [], obstacles: [...(def.obstacles || [])],
-      targets: [], maxCopies: def.maxCopies || 40,
+      id: n + 1,
+      chapter: def.chapter,
+      name: def.name,
+      rule: def.rule,
+      edgeBounce: def.edgeBounce,
+      reveal: def.reveal || null,
+      ink: inkOf(def.solution),
+      hint: def.hint,
+      walls: def.walls || [],
+      portals: def.portals || [],
+      obstacles: [...(def.obstacles || [])],
+      targets: [],
+      maxCopies: def.maxCopies || 40,
     };
     const steps = base.ink / STEP;
     // 先無目標跑一次參考解，取得完整路徑

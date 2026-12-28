@@ -61,6 +61,7 @@ function segHit(px, py, qx, qy, ax, ay, bx, by) {
   return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? t : -1;
 }
 export function allWalls(level) {
+  if (level.edgeBounce === false) return [...(level.walls || [])];
   return [
     { a: { x: 0, y: -400 }, b: { x: 0, y: H + 400 }, edge: true },
     { a: { x: W, y: -400 }, b: { x: W, y: H + 400 }, edge: true },
@@ -189,7 +190,7 @@ export class Run {
       return;
     }
     if (pr.dead) { this.status = 'dead'; this.events.push({ type: 'dead', x: this.x, y: this.y }); return; }
-    if (this.y < -30 || this.y > H + 30) { this.status = 'out'; return; }
+    if (this.x < -30 || this.x > W + 30 || this.y < -30 || this.y > H + 30) { this.status = 'out'; return; }
     if (this.k > this.maxCopies) { this.status = 'exhausted'; }
   }
 }

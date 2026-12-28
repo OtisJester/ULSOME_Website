@@ -66,12 +66,18 @@ html, body { margin: 0; height: 100%; background: #d9d1c1; color: var(--ink); ov
 .sw.w { background: var(--wall); border-radius: 3px; width: 16px; height: 6px; vertical-align: 2px; }
 .sw.p { border: 2px dashed var(--portal); }
 
-#levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
-#levels button { aspect-ratio: 1; border: 1.5px solid var(--ink); background: #fff; border-radius: 10px; font: inherit; font-size: 16px; cursor: pointer; color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-#levels button small { font-size: 10px; color: var(--muted); }
-#levels button.done { background: var(--ink); color: #f6f1e6; }
-#levels button.done small { color: #c9c3b5; }
-#levels button.cur { outline: 3px solid var(--accent); outline-offset: 2px; }
+#menu .panel { max-height: 86vh; overflow-y: auto; }
+#levels { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+.ch-group { display: flex; flex-direction: column; gap: 6px; }
+.ch-head { display: flex; align-items: baseline; justify-content: space-between; font-size: 13px; color: var(--muted); padding: 0 2px; border-bottom: 1px dashed rgba(31,42,74,0.18); padding-bottom: 3px; }
+.ch-head b { font-size: 14px; color: var(--ink); font-family: "Noto Serif TC", serif; letter-spacing: .04em; }
+.ch-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.ch-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
+.ch-grid button { aspect-ratio: 1; border: 1.5px solid var(--ink); background: #fff; border-radius: 10px; font: inherit; font-size: 16px; cursor: pointer; color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 2px; }
+.ch-grid button small { font-size: 10px; color: var(--muted); line-height: 1.15; }
+.ch-grid button.done { background: var(--ink); color: #f6f1e6; }
+.ch-grid button.done small { color: #c9c3b5; }
+.ch-grid button.cur { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 .hidden { display: none !important; }
 #toast.hidden { display: block !important; opacity: 0; }
@@ -83,4 +89,7 @@ html, body { margin: 0; height: 100%; background: #d9d1c1; color: var(--ink); ov
   #hud { max-width: calc(100% - 120px); }
   #ink { width: 96px; }
   #title #lv-name { display: none; }
+  .ch-grid.cols-5 { gap: 5px; }
+  .ch-grid.cols-5 button { font-size: 14px; }
+  .ch-grid.cols-5 button small { font-size: 9px; }
 }

@@ -1,5 +1,5 @@
 import { W, H, STEP, Run, feedStroke, probe, allWalls, firstWallHit, copyMatrix, reflectAbout, apply } from './sim.js';
-import { buildLevels, RULE_TEXT } from './levels.js';
+import { buildLevels, RULE_TEXT, CHAPTERS } from './levels.js';
 import { sfx, setMuted, isMuted } from './audio.js';
 
 const LEVELS = buildLevels();
@@ -39,6 +39,8 @@ let inkSteps = 0;
 let fails = 0; // 本關失敗次數，2 次後出現提示
 let showHint = false;
 let preview = null; // 畫線中：下一次重複的預覽路徑
+let prevRuleKey = null;
+let activeDemo = 'none';
 
 // ---------- 版面 ----------
 let view = { s: 1, ox: 0, oy: 0, dpr: 1 };
@@ -73,17 +75,30 @@ function loadLevel(i) {
   $('lv-name').textContent = level.name;
   const rt = RULE_TEXT[level.rule.type];
   const extra = level.rule.type === 'rotate' ? ` ${level.rule.deg}°` : '';
+  const ruleKey = `${level.rule.type}:${level.rule.deg || ''}`;
   $('rule').innerHTML = `${ruleIcon(level.rule)}<span><small>重複規則　</small><b>${rt.name}${extra}</b></span>`;
-  $('rc-kicker').textContent = `第 ${lvIndex + 1} 關・${level.name}`;
-  $('rc-title').textContent = `重複規則：${rt.name}${extra}`;
-  $('rc-desc').textContent = level.rule.type === 'rotate' ? `每次重複再順時針轉 ${level.rule.deg}°` : rt.desc;
+  let shouldShowCard = false;
+  if (level.reveal) {
+    $('rc-kicker').textContent = `${level.reveal.badge}・第 ${lvIndex + 1} 關 ${level.name}`;
+    $('rc-title').textContent = level.reveal.title;
+    $('rc-desc').textContent = level.reveal.desc;
+    activeDemo = level.reveal.demo || level.rule.type;
+    shouldShowCard = true;
+  } else {
+    $('rc-kicker').textContent = `第 ${lvIndex + 1} 關・${level.name}`;
+    $('rc-title').textContent = `重複規則：${rt.name}${extra}`;
+    $('rc-desc').textContent = level.rule.type === 'rotate' ? `每次重複再順時針轉 ${level.rule.deg}°` : rt.desc;
+    activeDemo = level.rule.type;
+    shouldShowCard = prevRuleKey !== null && ruleKey !== prevRuleKey;
+  }
+  prevRuleKey = ruleKey;
   $('rule').classList.remove('pulse'); void $('rule').offsetWidth; $('rule').classList.add('pulse');
   $('hint').textContent = level.hint;
   layout();
   fails = 0; showHint = false;
   $('hint-btn').classList.add('hidden'); $('hint-btn').classList.remove('on');
   resetAttempt();
-  showRuleCard(true);
+  showRuleCard(shouldShowCard);
 }
 
 // ---------- 規則卡（關卡開始時置中顯示，下筆後收起） ----------
@@ -128,6 +143,10 @@ const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 let demoCache = null;
 function drawDemo(now) {
   const c = $('rc-demo'), g = c.getContext('2d');
+  if (['obstacle', 'edge', 'wall', 'portal', 'rotateWall'].includes(activeDemo)) {
+    drawMechanicDemo(g, c, activeDemo, now);
+    return;
+  }
   if (!demoCache || demoCache.rule !== level.rule) {
     const segs = demoPath(level.rule);
     const all = segs.flat();
@@ -164,6 +183,174 @@ function drawDemo(now) {
   g.beginPath(); g.arc(ox + s0.x * sc, oy + s0.y * sc, 6, 0, 7); g.fill();
   g.font = 'bold 20px "Noto Sans TC", sans-serif'; g.textAlign = 'center';
   g.fillText('你畫的', ox + ((s0.x + e0.x) / 2) * sc, oy + Math.min(...segs[0].map((p) => p.y)) * sc - 10);
+}
+function drawPartialLine(g, pts, progress) {
+  if (pts.length < 2 || progress <= 0) return;
+  const total = pts.length - 1;
+  const exact = Math.min(total, progress * total);
+  const full = Math.floor(exact);
+  const frac = exact - full;
+  g.beginPath();
+  g.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i <= full; i++) g.lineTo(pts[i].x, pts[i].y);
+  if (full < total && frac > 0) {
+    g.lineTo(
+      pts[full].x + (pts[full + 1].x - pts[full].x) * frac,
+      pts[full].y + (pts[full + 1].y - pts[full].y) * frac,
+    );
+  }
+  g.stroke();
+}
+function samplePoly(pts, step = 4) {
+  const out = [pts[0]];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    const n = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / step));
+    for (let j = 1; j <= n; j++) out.push({ x: a.x + ((b.x - a.x) * j) / n, y: a.y + ((b.y - a.y) * j) / n });
+  }
+  return out;
+}
+function drawWallGraphic(g, x0, y0, x1, y1) {
+  g.save();
+  g.strokeStyle = COLORS.wall; g.lineCap = 'round'; g.lineWidth = 10;
+  g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 2; g.setLineDash([4, 6]);
+  g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+  g.restore();
+}
+function drawPortalGraphic(g, x, y, r, dir, time) {
+  const col = COLORS.portal[0];
+  g.save(); g.translate(x, y);
+  g.fillStyle = col + '22'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
+  g.rotate(time * 1.6 * dir);
+  g.strokeStyle = col; g.lineWidth = 3; g.setLineDash([6, 5]);
+  g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke();
+  g.setLineDash([]);
+  g.lineWidth = 2; g.beginPath(); g.arc(0, 0, r * 0.45, 0, 7); g.stroke();
+  g.restore();
+}
+function drawMechanicDemo(g, c, kind, now) {
+  const elapsed = (now - demoT0) / 1000;
+  const total = kind === 'rotateWall' ? 3.8 : 3.2;
+  if (elapsed > total * 2 && state === 'idle') { showRuleCard(false); return; }
+  const t = elapsed % total;
+  const time = (now - t0) / 1000;
+  g.clearRect(0, 0, c.width, c.height);
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  const segProg = (k, per = 0.55) => Math.max(0, Math.min(1, (t - k * per) / per));
+
+  const drawLabel = (text, x, y) => {
+    g.save();
+    g.setLineDash([]);
+    g.fillStyle = COLORS.ink;
+    g.font = 'bold 20px "Noto Sans TC", sans-serif';
+    g.textAlign = 'center';
+    g.fillText(text, x, y);
+    g.restore();
+  };
+  const drawStartDot = (p) => {
+    g.fillStyle = COLORS.ink;
+    g.beginPath(); g.arc(p.x, p.y, 6, 0, 7); g.fill();
+  };
+  const drawBounceRing = (x, y, col, f) => {
+    if (f <= 0 || f >= 1) return;
+    g.save();
+    g.strokeStyle = col; g.globalAlpha = 1 - f; g.lineWidth = 3;
+    g.beginPath(); g.arc(x, y, 6 + f * 20, 0, 7); g.stroke();
+    g.restore();
+  };
+
+  if (kind === 'obstacle') {
+    const dots = [130, 240, 350];
+    dots.forEach((x) => {
+      g.fillStyle = COLORS.obstacle; g.beginPath(); g.arc(x, 168, 14, 0, 7); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.14)'; g.beginPath(); g.arc(x - 4, 164, 5, 0, 7); g.fill();
+    });
+    const arch = (cx) => Array.from({ length: 25 }, (_, i) => {
+      const a = Math.PI + (Math.PI * i) / 24;
+      return { x: cx + 55 * Math.cos(a), y: 168 + 55 * Math.sin(a) };
+    });
+    const segs = dots.map(arch);
+    segs.forEach((pts, k) => {
+      const f = k === 0 ? 1 : segProg(k);
+      if (f <= 0) return;
+      g.strokeStyle = k === 0 ? COLORS.ink : COLORS.target[(k - 1) % COLORS.target.length];
+      g.lineWidth = k === 0 ? 7 : 5;
+      g.setLineDash(k === 0 ? [] : [10, 8]);
+      drawPartialLine(g, pts, f);
+    });
+    g.setLineDash([]);
+    drawStartDot(segs[0][0]);
+    drawLabel('你畫的', 130, 96);
+  } else if (kind === 'edge') {
+    g.fillStyle = 'rgba(31,42,74,0.28)';
+    g.fillRect(390, 24, 10, 212);
+    const s0 = samplePoly([{ x: 118, y: 60 }, { x: 386, y: 146 }]);
+    const s1 = samplePoly([{ x: 386, y: 146 }, { x: 118, y: 232 }]);
+    g.strokeStyle = COLORS.ink; g.lineWidth = 7; g.setLineDash([]);
+    drawPartialLine(g, s0, Math.max(0, Math.min(1, t / 0.55)));
+    const f1 = segProg(1, 0.7);
+    if (f1 > 0) {
+      g.strokeStyle = COLORS.target[0]; g.lineWidth = 5; g.setLineDash([10, 8]);
+      drawPartialLine(g, s1, f1);
+      g.setLineDash([]);
+      drawBounceRing(386, 146, COLORS.ink, Math.min(1, (t - 0.55) / 0.45));
+    }
+    drawStartDot(s0[0]);
+    drawLabel('你畫的', 225, 62);
+  } else if (kind === 'wall') {
+    drawWallGraphic(g, 290, 58, 390, 158);
+    const s0 = samplePoly([{ x: 82, y: 108 }, { x: 334, y: 108 }]);
+    const s1 = samplePoly([{ x: 334, y: 108 }, { x: 334, y: 232 }]);
+    g.strokeStyle = COLORS.ink; g.lineWidth = 7; g.setLineDash([]);
+    drawPartialLine(g, s0, Math.max(0, Math.min(1, t / 0.55)));
+    const f1 = segProg(1, 0.65);
+    if (f1 > 0) {
+      g.strokeStyle = COLORS.target[0]; g.lineWidth = 5; g.setLineDash([10, 8]);
+      drawPartialLine(g, s1, f1);
+      g.setLineDash([]);
+      drawBounceRing(334, 108, COLORS.wall, Math.min(1, (t - 0.55) / 0.45));
+    }
+    drawStartDot(s0[0]);
+    drawLabel('你畫的', 180, 90);
+  } else if (kind === 'portal') {
+    drawPortalGraphic(g, 206, 92, 28, 1, time);
+    drawPortalGraphic(g, 266, 178, 28, -1, time);
+    const s0 = samplePoly([{ x: 64, y: 92 }, { x: 206, y: 92 }]);
+    const s1 = samplePoly([{ x: 266, y: 178 }, { x: 420, y: 178 }]);
+    g.strokeStyle = COLORS.ink; g.lineWidth = 7; g.setLineDash([]);
+    drawPartialLine(g, s0, Math.max(0, Math.min(1, t / 0.55)));
+    const f1 = segProg(1, 0.65);
+    if (f1 > 0) {
+      g.strokeStyle = COLORS.target[0]; g.lineWidth = 5; g.setLineDash([10, 8]);
+      drawPartialLine(g, s1, f1);
+      g.setLineDash([]);
+      drawBounceRing(266, 178, COLORS.portal[0], Math.min(1, (t - 0.55) / 0.45));
+    }
+    drawStartDot(s0[0]);
+    drawLabel('你畫的', 120, 74);
+  } else if (kind === 'rotateWall') {
+    drawWallGraphic(g, 196, 96, 240, 140);
+    const segs = [
+      samplePoly([{ x: 162, y: 218 }, { x: 162, y: 118 }]),
+      samplePoly([{ x: 162, y: 118 }, { x: 218, y: 118 }, { x: 218, y: 162 }]),
+      samplePoly([{ x: 218, y: 162 }, { x: 318, y: 162 }]),
+      samplePoly([{ x: 318, y: 162 }, { x: 318, y: 62 }]),
+      samplePoly([{ x: 318, y: 62 }, { x: 218, y: 62 }]),
+    ];
+    segs.forEach((pts, k) => {
+      const f = k === 0 ? 1 : segProg(k, 0.48);
+      if (f <= 0) return;
+      g.strokeStyle = k === 0 ? COLORS.ink : COLORS.target[(k - 1) % COLORS.target.length];
+      g.lineWidth = k === 0 ? 7 : 5;
+      g.setLineDash(k === 0 ? [] : [10, 8]);
+      drawPartialLine(g, pts, f);
+    });
+    g.setLineDash([]);
+    if (t > 0.72) drawBounceRing(218, 118, COLORS.wall, Math.min(1, (t - 0.72) / 0.42));
+    drawStartDot(segs[0][0]);
+    drawLabel('你畫的', 118, 174);
+  }
 }
 function resetAttempt() {
   state = 'idle'; stroke = null; run = null; preview = null; collected = new Set(); pops = new Map(); acc = 0; failTimer = 0;
@@ -315,14 +502,28 @@ setMuted(store.get('muted', false)); $('mute').textContent = isMuted() ? '🔇' 
 function buildMenu() {
   const box = $('levels');
   box.innerHTML = '';
-  LEVELS.forEach((lv, i) => {
-    const b = document.createElement('button');
-    const r = RULE_TEXT[lv.rule.type].name;
-    b.innerHTML = `${i + 1}<small>${lv.name}・${r}</small>`;
-    if (done.has(lv.id)) b.classList.add('done');
-    if (i === lvIndex) b.classList.add('cur');
-    b.onclick = () => { $('menu').classList.add('hidden'); loadLevel(i); };
-    box.appendChild(b);
+  CHAPTERS.forEach((ch) => {
+    const items = LEVELS.map((lv, i) => ({ lv, i })).filter(({ lv }) => lv.chapter === ch.id);
+    if (!items.length) return;
+    const group = document.createElement('div');
+    group.className = 'ch-group';
+    const head = document.createElement('div');
+    head.className = 'ch-head';
+    head.innerHTML = `<b>${ch.id}. ${ch.name}</b><span>${ch.subtitle}</span>`;
+    group.appendChild(head);
+    const grid = document.createElement('div');
+    grid.className = items.length >= 5 ? 'ch-grid cols-5' : 'ch-grid';
+    items.forEach(({ lv, i }) => {
+      const b = document.createElement('button');
+      const r = RULE_TEXT[lv.rule.type].name;
+      b.innerHTML = `${i + 1}<small>${lv.name}・${r}</small>`;
+      if (done.has(lv.id)) b.classList.add('done');
+      if (i === lvIndex) b.classList.add('cur');
+      b.onclick = () => { $('menu').classList.add('hidden'); loadLevel(i); };
+      grid.appendChild(b);
+    });
+    group.appendChild(grid);
+    box.appendChild(group);
   });
 }
 
@@ -393,9 +594,11 @@ function render(now) {
   ctx.fillStyle = COLORS.grid;
   for (let x = 30; x < W; x += 30) for (let y = 30; y < H; y += 30) { ctx.beginPath(); ctx.arc(x, y, 1.2, 0, 7); ctx.fill(); }
 
-  // 左右反彈邊
-  ctx.fillStyle = 'rgba(31,42,74,0.22)';
-  ctx.fillRect(0, 0, 4, H); ctx.fillRect(W - 4, 0, 4, H);
+  // 左右反彈邊（僅在啟用邊界反彈的關卡顯示）
+  if (level.edgeBounce !== false) {
+    ctx.fillStyle = 'rgba(31,42,74,0.22)';
+    ctx.fillRect(0, 0, 4, H); ctx.fillRect(W - 4, 0, 4, H);
+  }
 
   if (DEBUG && level.solution) drawDebug();
 
