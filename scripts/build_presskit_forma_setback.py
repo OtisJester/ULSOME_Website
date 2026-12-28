@@ -21,21 +21,21 @@ OUT = SITE / "public" / "presskit" / "forma-setback"
 SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else SITE.parent / "setback"
 STORE = SRC / "build" / "store"
 
-CAPS_DIR = STORE / "capsules_v10_all"
-SHOTS_DIR = STORE / "screenshots_v3"
-TITLE_SHOTS_DIR = STORE / "screenshots_v3_title"
-GIFS_DIR = STORE / "steam_upload" / "06_gifs"
-TRAILER_DIR = STORE / "steam_upload" / "05_trailer" / "v3"
+CAPS_DIR = STORE / "capsules_v11_all"
+SHOTS_DIR = STORE / "screenshots_v4"
+GIFS_DIR = STORE / "gifs_v4"
+TRAILER_DIR = STORE / "trailer_v4"
 
-# Clean, UI-text-free 1920x1080 gameplay screenshots (shared across EN / zh_TW).
+# Clean, UI-text-free 1920x1080 gameplay screenshots from today's Demo v0.1.8.2 build
+# (clock sticker pad, back-thickened characters, filled reversed echoes).
 GAMEPLAY_SHOTS = [
-    "01_three_ghost_stair_L93",
-    "02_reverse_self_boost_LP67",
-    "03_laser_shield_L26",
-    "04_gravity_wall_L16",
-    "05_reverse_elevator_LP68",
-    "06_world_reverse_L131",
-    "07_three_layer_tracks_L87",
+    "01_rewind_stepping_stone_L27",
+    "02_time_flip_crumble_L109",
+    "03_time_flip_double_L22",
+    "04_laser_shield_L26",
+    "05_gravity_time_flip_L262",
+    "06_reverse_elevator_L67",
+    "07_finale_convergence_L115",
 ]
 
 TITLE_SHOTS = {
@@ -43,7 +43,7 @@ TITLE_SHOTS = {
     "zh_TW": "08_title_screen_zh_TW",
 }
 
-# Key art shown on the press page and zipped for download.
+# Key art v11 (back-thickened characters 4556e54) shown on the press page and zipped.
 KEYART = [
     (CAPS_DIR / "en" / "main_capsule_1232x706_en.png", "forma_setback_keyart_1232x706_en.png"),
     (CAPS_DIR / "zh_TW" / "main_capsule_1232x706_zh_TW.png", "forma_setback_keyart_1232x706_zh_TW.png"),
@@ -65,10 +65,10 @@ GIFS = [
 ]
 
 TRAILERS = {
-    "en": TRAILER_DIR / "Forma_Setback_Trailer_v3.mp4",
-    "zh_TW": TRAILER_DIR / "Forma_Setback_Trailer_v3_zhTW.mp4",
+    "en": TRAILER_DIR / "Forma_Setback_Trailer_v4.mp4",
+    "zh_TW": TRAILER_DIR / "Forma_Setback_Trailer_v4_zhTW.mp4",
 }
-TRAILER_POSTER = TRAILER_DIR / "Forma_Setback_Trailer_v3_thumb_L93.png"
+TRAILER_POSTER = TRAILER_DIR / "Forma_Setback_Trailer_v4_thumb.png"
 
 FACTSHEET_EN = """\
 FORMA SETBACK — PRESS KIT FACT SHEET
@@ -78,7 +78,10 @@ Title:        Forma Setback (Traditional Chinese: 逆時筆記)
 Tagline:      Sketch your past. Solve your present.
 Developer:    ULSOME (Otis Chang / OtisJester)
 Publisher:    Self-published
-Release:      Full Release — TBA (Free Demo available: 7 chapters, 38 handcrafted puzzles)
+Release:      Full Release — TBA (not Early Access)
+Content:      Full game: 11 chapters, 120 handcrafted puzzles
+Demo:         Free Steam demo — 7 chapters, 38 puzzles
+              (6 main chapters including Ch. 2 Time Flip + 7 Hardcore Challenges)
 Platforms:    Windows 10/11 (64-bit, Steam)
 Price:        US$ 6.99 (regional pricing applies)
 Genre:        Puzzle platformer · time manipulation
@@ -105,17 +108,17 @@ echo, working alongside you.
 
 Echoes freeze in place the instant you rewind, even mid-jump, becoming stepping
 stones, laser shields, and moving ferries. Four-way gravity walls give each body
-its own floor, reverse rounds send your past walking backward through time, and
-Time Flip (C) lets you reverse the flow of time mid-run. Every page is a compact
-puzzle built around a single "Aha!" twist — no twitch reflexes, instant retries,
-no filler.
+its own floor, Reverse Rounds (Q) send your past walking backward through time,
+and multi-charge Time Flip (C) lets you flip the flow of time mid-run — even
+combining E + Q + C in hybrid puzzles. Every page is a compact puzzle built
+around a single "Aha!" twist — no twitch reflexes, instant retries, no filler.
 
 CONTENTS OF THIS ARCHIVE
 ------------------------
-- keyart/       4 PNG files (1232x706 & 748x896, EN & zh_TW)
-- screenshots/  9 PNG files (7 clean gameplay + 2 localized title screens, 1920x1080)
-- gifs/         4 GIF files (600x338 gameplay loops)
-- Trailers (EN & zh_TW, 1920x1080 MP4, 52s) are available for direct download on
+- keyart/       4 PNG files (v11, 1232x706 & 748x896, EN & zh_TW)
+- screenshots/  9 PNG files (v4, 7 clean gameplay + 2 localized title screens, 1920x1080)
+- gifs/         4 GIF files (v4, 600x338 gameplay loops)
+- Trailers (v4 EN & zh_TW, 1920x1080 MP4, 52s) are available for direct download on
   the press kit web page.
 
 USAGE PERMISSION
@@ -132,7 +135,9 @@ FACTSHEET_ZH = """\
 標語：　　刻劃過往，破解當下。
 開發者：　ULSOME（Otis Chang / OtisJester）
 發行商：　獨立自發行
-發售型態：正式版發行（發售日未定，不採用搶先體驗）；免費試玩版收錄 7 章 38 關
+發售型態：正式版發行（發售日未定，不採用搶先體驗）
+內容規模：正式版 11 章 120 關手工謎題
+試玩版：　Steam 免費試玩版 7 章 38 關（主線 6 章含第 2 章「時間折返」＋ 7 關高難度挑戰）
 平台：　　Windows 10/11（64-bit，Steam）
 預定售價：US$ 6.99（依 Steam 區域建議價換算）
 類型：　　解謎平台・時間操控
@@ -156,16 +161,16 @@ Email：　　otis@ulsome.com
 的每個動作重演，和現在的你一起破關。
 
 回溯瞬間，過去的自己會原地定格，哪怕正跳在半空，也能成為踏腳石、擋光盾牌或移動渡船。
-四向重力牆讓每個身體各自擁有地面，逆時輪讓過去的你倒著走回時間裡，單次時間逆行（C）
-更讓你在關鍵瞬間直接掉頭反轉時間方向。每一頁都是圍繞一個「恍然大悟」的精巧謎題：不考
-手速、一鍵重試、零灌水。
+四向重力牆讓每個身體各自擁有地面，逆時輪（Q）讓過去的你倒著走回時間裡，次數制的
+「時間折返」（C）更讓你在關鍵瞬間直接掉頭反轉時間方向，並可與 E、Q 自由混搭出多線
+時間謎題。每一頁都是圍繞一個「恍然大悟」的精巧謎題：不考手速、一鍵重試、零灌水。
 
 壓縮包內容
 ----------
-- keyart/       4 張主視覺 PNG（1232×706、748×896，中英文各一）
-- screenshots/  9 張 1920×1080 截圖 PNG（7 張無介面純淨實機圖＋2 張中英文主頁圖）
-- gifs/         4 張實機機制 GIF（600×338）
-- 52 秒中英文實機預告片（1920×1080 MP4）請直接至媒體資料頁面下載。
+- keyart/       4 張主視覺 PNG（v11，1232×706、748×896，中英文各一）
+- screenshots/  9 張 1920×1080 截圖 PNG（v4，7 張無介面純淨實機圖＋2 張中英文主頁圖）
+- gifs/         4 張實機機制 GIF（v4，600×338）
+- 52 秒中英文實機預告片（v4，1920×1080 MP4）請直接至媒體資料頁面下載。
 
 授權說明
 --------
@@ -210,7 +215,7 @@ def main() -> None:
     for name in GAMEPLAY_SHOTS:
         required.append(SHOTS_DIR / f"{name}.png")
     for name in TITLE_SHOTS.values():
-        required.append(TITLE_SHOTS_DIR / f"{name}.png")
+        required.append(SHOTS_DIR / f"{name}.png")
     for src, _ in KEYART + CARD_THUMBS:
         required.append(src)
     for name in GIFS:
@@ -239,7 +244,7 @@ def main() -> None:
     # 2. Localized title screen screenshots
     title_files: dict[str, Path] = {}
     for lang, name in TITLE_SHOTS.items():
-        src = TITLE_SHOTS_DIR / f"{name}.png"
+        src = SHOTS_DIR / f"{name}.png"
         dst = OUT / "screenshots" / "title" / f"forma_setback_{name}.png"
         copy(src, dst)
         thumb(src, OUT / "screenshots" / "title" / "thumb" / f"{name}.jpg", 960)
@@ -251,7 +256,7 @@ def main() -> None:
         ]
         zip_items(shot_zip_items, zips / f"forma_setback_screenshots_{lang}.zip")
 
-    # 3. Key art (v10)
+    # 3. Key art (v11)
     art_files: list[Path] = []
     for src, out_name in KEYART:
         dst = OUT / "keyart" / out_name
@@ -263,7 +268,7 @@ def main() -> None:
     for src, out_name in CARD_THUMBS:
         thumb(src, OUT / "keyart" / "thumb" / (Path(out_name).stem + ".jpg"), 1200)
 
-    # 4. Gameplay GIFs
+    # 4. Gameplay GIFs (v4)
     gif_files: list[Path] = []
     for name in GIFS:
         src = GIFS_DIR / f"{name}.gif"
@@ -272,9 +277,9 @@ def main() -> None:
         gif_files.append(dst)
     zip_items([(p, p.name) for p in gif_files], zips / "forma_setback_gifs.zip")
 
-    # 5. Trailers (v3 EN + zh_TW) and poster
+    # 5. Trailers (v4 EN + zh_TW) and poster
     for lang, src in TRAILERS.items():
-        copy(src, OUT / "video" / f"forma_setback_trailer_v3_{lang}.mp4")
+        copy(src, OUT / "video" / f"forma_setback_trailer_v4_{lang}.mp4")
     thumb(TRAILER_POSTER, OUT / "video" / "trailer_poster.jpg", 1200)
 
     # 6. Fact sheets + all-in-one Press Kit ZIP (no MP4s inside so size stays light)

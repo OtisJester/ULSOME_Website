@@ -21,7 +21,7 @@
 
 | 用途 | 位置 |
 |---|---|
-| 素材來源（唯讀） | 遊戲 repo，例：`D:\GameDev\setback\build\store\`（`capsules_v10_all/`、`screenshots_v3/`、`screenshots_v3_title/`、`steam_upload/05_trailer/v3/`、`steam_upload/06_gifs/`） |
+| 素材來源（唯讀） | 遊戲 repo，例：`D:\GameDev\setback\build\store\`（`capsules_v11_all/`、`screenshots_v4/`、`gifs_v4/`、`trailer_v4/`） |
 | 產生腳本 | `scripts/build_presskit_<game>.py`，例：`scripts/build_presskit_forma_setback.py` |
 | 網站上的素材 | `public/presskit/<game-id>/`（**由腳本擁有**，每次執行會整個刪掉重建，含 `zip/forma_setback_presskit.zip` 總包與中英文 `factsheet_*.txt`） |
 | 頁面 | 手工頁：`src/app/presskit/<game-id>/page.tsx`；模板頁：`src/locales/presskit.ts` 的條目，經 `src/app/presskit/[id]/` 產生 |
@@ -29,14 +29,14 @@
 
 ## 3. 更新步驟（以 Forma Setback 為例）
 
-1. **確認新素材**：看遊戲 repo 最新的 `build/store/capsules_v10_all/_verify/` 總覽圖、`screenshots_v3/`、`screenshots_v3_title/`（由 `tools/capture_title_shots.gd` 另存新資料夾產出，不覆蓋舊圖）、`steam_upload/05_trailer/v3/` 與 `steam_upload/06_gifs/`。
+1. **確認新素材**：看遊戲 repo 最新的 `build/store/capsules_v11_all/_verify/` 總覽圖、`screenshots_v4/`（含 7 張純淨實機圖與 2 張中英文主頁圖，由 `tools/capture_presskit_shots_v4.gd` 產出）、`gifs_v4/`（由 `tools/build_gifs_v4.py` 產出）與 `trailer_v4/`（由 `tools/build_trailer_v4.py` 產出）。全部輸出至獨立版本資料夾，不覆蓋舊圖。
 2. **備份**：腳本會先刪掉 `public/presskit/forma-setback/` 整個資料夾；執行前先複製一份到暫存位置。
 3. **改腳本來源**：
-   - 主視覺：`CAPS_DIR = STORE / "capsules_v10_all"`（`KEYART` 與 `CARD_THUMBS` 都從這裡取）。
-   - 截圖：`SHOTS_DIR = STORE / "screenshots_v3"`、`GAMEPLAY_SHOTS` 清單與 `TITLE_SHOTS_DIR = STORE / "screenshots_v3_title"` 要和遊戲 repo 的檔名完全一致。
-   - 預告片與 GIF：`TRAILER_DIR = STORE / "steam_upload" / "05_trailer" / "v3"`、`GIFS_DIR = STORE / "steam_upload" / "06_gifs"`。
+   - 主視覺：`CAPS_DIR = STORE / "capsules_v11_all"`（`KEYART` 與 `CARD_THUMBS` 都從這裡取）。
+   - 截圖：`SHOTS_DIR = STORE / "screenshots_v4"`、`GAMEPLAY_SHOTS` 與 `TITLE_SHOTS` 清單要和遊戲 repo 的檔名完全一致。
+   - 預告片與 GIF：`TRAILER_DIR = STORE / "trailer_v4"`、`GIFS_DIR = STORE / "gifs_v4"`。
    - 總壓縮包：`zip/forma_setback_presskit.zip` 會自動打包中英文資料表、4 張主視覺、9 張截圖與 4 張 GIF（不含 MP4 預告片，預告片維持獨立下載）。
-4. **同步頁面清單**：`src/app/presskit/forma-setback/page.tsx` 的 `GAMEPLAY_SHOTS`、`GIFS`、`KEYART` 與文案／售價／連結要和腳本一致（輸出檔名不變就不用改）。
+4. **同步頁面清單**：`src/app/presskit/forma-setback/page.tsx` 的 `GAMEPLAY_SHOTS`、`GIFS`、`KEYART`、預告片版本與文案／售價／連結要和腳本一致（輸出檔名不變就不用改）。
 5. **執行**：
    ```powershell
    python scripts/build_presskit_forma_setback.py
