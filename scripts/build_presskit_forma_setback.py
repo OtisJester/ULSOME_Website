@@ -21,32 +21,156 @@ OUT = SITE / "public" / "presskit" / "forma-setback"
 SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else SITE.parent / "setback"
 STORE = SRC / "build" / "store"
 
-SHOTS = [
-    "01_gravity_stepping_stone_L16",
-    "02_laser_shield_L64",
-    "03_moving_tracks_L66",
-    "04_crumble_reverse_bridge_L109",
-    "05_echo_bridge_L12",
-    "06_reverse_elevator_L67",
-    "07_finale_convergence_L89",
-    "08_title_screen",
+CAPS_DIR = STORE / "capsules_v10_all"
+SHOTS_DIR = STORE / "screenshots_v3"
+TITLE_SHOTS_DIR = STORE / "screenshots_v3_title"
+GIFS_DIR = STORE / "steam_upload" / "06_gifs"
+TRAILER_DIR = STORE / "steam_upload" / "05_trailer" / "v3"
+
+# Clean, UI-text-free 1920x1080 gameplay screenshots (shared across EN / zh_TW).
+GAMEPLAY_SHOTS = [
+    "01_three_ghost_stair_L93",
+    "02_reverse_self_boost_LP67",
+    "03_laser_shield_L26",
+    "04_gravity_wall_L16",
+    "05_reverse_elevator_LP68",
+    "06_world_reverse_L131",
+    "07_three_layer_tracks_L87",
 ]
-# (source file relative to build/store/capsules, output name)
+
+TITLE_SHOTS = {
+    "en": "08_title_screen_en",
+    "zh_TW": "08_title_screen_zh_TW",
+}
+
 # Key art shown on the press page and zipped for download.
-CAPS = "../capsules_v6_r4"
 KEYART = [
-    (f"{CAPS}/en/main_capsule_1232x706_en.png", "forma_setback_keyart_1232x706_en.png"),
-    (f"{CAPS}/zh_TW/main_capsule_1232x706_zh_TW.png", "forma_setback_keyart_1232x706_zh_TW.png"),
-    (f"{CAPS}/en/vertical_capsule_748x896_en.png", "forma_setback_vertical_748x896_en.png"),
-    (f"{CAPS}/zh_TW/vertical_capsule_748x896_zh_TW.png", "forma_setback_vertical_748x896_zh_TW.png"),
+    (CAPS_DIR / "en" / "main_capsule_1232x706_en.png", "forma_setback_keyart_1232x706_en.png"),
+    (CAPS_DIR / "zh_TW" / "main_capsule_1232x706_zh_TW.png", "forma_setback_keyart_1232x706_zh_TW.png"),
+    (CAPS_DIR / "en" / "vertical_capsule_748x896_en.png", "forma_setback_vertical_748x896_en.png"),
+    (CAPS_DIR / "zh_TW" / "vertical_capsule_748x896_zh_TW.png", "forma_setback_vertical_748x896_zh_TW.png"),
 ]
-# Thumbnail only: game cards on the home, games and press pages use it as cover.
+
+# Thumbnail only: game cards on the home, games and press pages use these exact filenames as cover.
 CARD_THUMBS = [
-    (f"{CAPS}/en/header_capsule_920x430_en.png", "forma_setback_header_920x430_en.png"),
-    (f"{CAPS}/zh_TW/header_capsule_920x430_zh_TW.png", "forma_setback_header_920x430_zh_TW.png"),
+    (CAPS_DIR / "en" / "header_capsule_920x430_en.png", "forma_setback_header_920x430_en.png"),
+    (CAPS_DIR / "zh_TW" / "header_capsule_920x430_zh_TW.png", "forma_setback_header_920x430_zh_TW.png"),
 ]
-GIFS = ["01_rewind_freeze", "02_laser_shield", "03_gravity_wall", "04_reverse_elevator"]
-TRAILER = STORE / "steam_upload" / "05_trailer" / "Forma_Setback_Short_Trailer_44s.mp4"
+
+GIFS = [
+    "01_rewind_freeze",
+    "02_multi_mechanics",
+    "03_reverse_round_q",
+    "04_time_flip_c",
+]
+
+TRAILERS = {
+    "en": TRAILER_DIR / "Forma_Setback_Trailer_v3.mp4",
+    "zh_TW": TRAILER_DIR / "Forma_Setback_Trailer_v3_zhTW.mp4",
+}
+TRAILER_POSTER = TRAILER_DIR / "Forma_Setback_Trailer_v3_thumb_L93.png"
+
+FACTSHEET_EN = """\
+FORMA SETBACK — PRESS KIT FACT SHEET
+====================================
+
+Title:        Forma Setback (Traditional Chinese: 逆時筆記)
+Tagline:      Sketch your past. Solve your present.
+Developer:    ULSOME (Otis Chang / OtisJester)
+Publisher:    Self-published
+Release:      Full Release — TBA (Free Demo available: 7 chapters, 38 handcrafted puzzles)
+Platforms:    Windows 10/11 (64-bit, Steam)
+Price:        US$ 6.99 (regional pricing applies)
+Genre:        Puzzle platformer · time manipulation
+Players:      Single-player
+Languages:    English, Traditional Chinese, Simplified Chinese (interface & text);
+              Japanese & Korean planned
+Controls:     Keyboard, full controller support (Xbox / PlayStation)
+Engine:       Godot
+
+LINKS
+-----
+Steam:        https://store.steampowered.com/app/3393020/
+Discord:      https://discord.gg/7yeDXAWgK9
+Website:      https://ulsome.com
+Press Kit:    https://ulsome.com/presskit/forma-setback/
+Email:        otis@ulsome.com
+
+DESCRIPTION
+-----------
+Forma Setback is a 2D time-rewind puzzle platformer drawn on the graph paper of
+a living engineering notebook. Every loop lasts just 10 seconds. When one of you
+isn't enough, rewind — and the past you replays every move as a colored-ink
+echo, working alongside you.
+
+Echoes freeze in place the instant you rewind, even mid-jump, becoming stepping
+stones, laser shields, and moving ferries. Four-way gravity walls give each body
+its own floor, reverse rounds send your past walking backward through time, and
+Time Flip (C) lets you reverse the flow of time mid-run. Every page is a compact
+puzzle built around a single "Aha!" twist — no twitch reflexes, instant retries,
+no filler.
+
+CONTENTS OF THIS ARCHIVE
+------------------------
+- keyart/       4 PNG files (1232x706 & 748x896, EN & zh_TW)
+- screenshots/  9 PNG files (7 clean gameplay + 2 localized title screens, 1920x1080)
+- gifs/         4 GIF files (600x338 gameplay loops)
+- Trailers (EN & zh_TW, 1920x1080 MP4, 52s) are available for direct download on
+  the press kit web page.
+
+USAGE PERMISSION
+----------------
+You may use these assets in coverage of Forma Setback. Videos and screenshots
+may be used in reviews, previews and streams, including monetized ones.
+"""
+
+FACTSHEET_ZH = """\
+《逆時筆記》Forma Setback — 媒體資料表
+======================================
+
+遊戲名稱：逆時筆記（英文：Forma Setback）
+標語：　　刻劃過往，破解當下。
+開發者：　ULSOME（Otis Chang / OtisJester）
+發行商：　獨立自發行
+發售型態：正式版發行（發售日未定，不採用搶先體驗）；免費試玩版收錄 7 章 38 關
+平台：　　Windows 10/11（64-bit，Steam）
+預定售價：US$ 6.99（依 Steam 區域建議價換算）
+類型：　　解謎平台・時間操控
+人數：　　單人
+語言：　　繁體中文、簡體中文、英文（介面與文字）；日文、韓文規劃追加
+操作：　　鍵盤、完整手把支援（Xbox／PlayStation）
+引擎：　　Godot
+
+連結
+----
+Steam：　　https://store.steampowered.com/app/3393020/
+Discord：　https://discord.gg/7yeDXAWgK9
+官方網站： https://ulsome.com
+媒體資料： https://ulsome.com/presskit/forma-setback/
+Email：　　otis@ulsome.com
+
+遊戲簡介
+--------
+《逆時筆記》（Forma Setback）是一款畫在方格工程筆記本上的 2D 時間回溯解謎平台遊戲。
+每一輪只有 10 秒；一個人過不去，就按下回溯——上一輪的你會化為彩色原子筆分身，照著原本
+的每個動作重演，和現在的你一起破關。
+
+回溯瞬間，過去的自己會原地定格，哪怕正跳在半空，也能成為踏腳石、擋光盾牌或移動渡船。
+四向重力牆讓每個身體各自擁有地面，逆時輪讓過去的你倒著走回時間裡，單次時間逆行（C）
+更讓你在關鍵瞬間直接掉頭反轉時間方向。每一頁都是圍繞一個「恍然大悟」的精巧謎題：不考
+手速、一鍵重試、零灌水。
+
+壓縮包內容
+----------
+- keyart/       4 張主視覺 PNG（1232×706、748×896，中英文各一）
+- screenshots/  9 張 1920×1080 截圖 PNG（7 張無介面純淨實機圖＋2 張中英文主頁圖）
+- gifs/         4 張實機機制 GIF（600×338）
+- 52 秒中英文實機預告片（1920×1080 MP4）請直接至媒體資料頁面下載。
+
+授權說明
+--------
+報導《逆時筆記》時可自由使用本包素材；影片與截圖可用於評測、試玩與直播（含營利頻道）。
+"""
 
 
 def thumb(src: Path, dst: Path, width: int) -> None:
@@ -56,6 +180,8 @@ def thumb(src: Path, dst: Path, width: int) -> None:
         im = im.convert("RGBA")
         bg.paste(im, mask=im.split()[3])
         im = bg
+    elif im.mode != "RGB":
+        im = im.convert("RGB")
     if im.width > width:
         im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
     dst.parent.mkdir(parents=True, exist_ok=True)
@@ -63,56 +189,114 @@ def thumb(src: Path, dst: Path, width: int) -> None:
 
 
 def copy(src: Path, dst: Path) -> None:
+    if not src.is_file():
+        sys.exit(f"Source file not found: {src}")
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(src, dst)
 
 
-def zip_dir(files: list[Path], dst: Path) -> None:
-    with zipfile.ZipFile(dst, "w", zipfile.ZIP_STORED) as z:  # PNG/GIF are already compressed
-        for f in files:
-            z.write(f, f.name)
+def zip_items(items: list[tuple[Path, str]], dst: Path) -> None:
+    with zipfile.ZipFile(dst, "w", zipfile.ZIP_STORED) as z:
+        for src, arcname in items:
+            z.write(src, arcname)
 
 
 def main() -> None:
     if not STORE.is_dir():
         sys.exit(f"Store assets not found: {STORE}")
+
+    # Validate all required source files before deleting existing output.
+    required: list[Path] = []
+    for name in GAMEPLAY_SHOTS:
+        required.append(SHOTS_DIR / f"{name}.png")
+    for name in TITLE_SHOTS.values():
+        required.append(TITLE_SHOTS_DIR / f"{name}.png")
+    for src, _ in KEYART + CARD_THUMBS:
+        required.append(src)
+    for name in GIFS:
+        required.append(GIFS_DIR / f"{name}.gif")
+    required.extend(TRAILERS.values())
+    required.append(TRAILER_POSTER)
+
+    missing = [str(p) for p in required if not p.is_file()]
+    if missing:
+        sys.exit("Missing source files:\n  " + "\n  ".join(missing))
+
     if OUT.exists():
         shutil.rmtree(OUT)
     zips = OUT / "zip"
     zips.mkdir(parents=True)
 
-    for lang, folder in (("en", "screenshots_en"), ("zh_TW", "screenshots_zh")):
-        full = []
-        for name in SHOTS:
-            src = STORE / folder / f"{name}.png"
-            dst = OUT / "screenshots" / lang / f"forma_setback_{name}_{lang}.png"
-            copy(src, dst)
-            thumb(src, OUT / "screenshots" / lang / "thumb" / f"{name}.jpg", 960)
-            full.append(dst)
-        zip_dir(full, zips / f"forma_setback_screenshots_{lang}.zip")
+    # 1. Clean gameplay screenshots (shared across languages)
+    gameplay_files: list[Path] = []
+    for name in GAMEPLAY_SHOTS:
+        src = SHOTS_DIR / f"{name}.png"
+        dst = OUT / "screenshots" / "gameplay" / f"forma_setback_{name}.png"
+        copy(src, dst)
+        thumb(src, OUT / "screenshots" / "gameplay" / "thumb" / f"{name}.jpg", 960)
+        gameplay_files.append(dst)
 
-    art = []
-    for src_name, out_name in KEYART:
-        src = STORE / "capsules" / src_name
+    # 2. Localized title screen screenshots
+    title_files: dict[str, Path] = {}
+    for lang, name in TITLE_SHOTS.items():
+        src = TITLE_SHOTS_DIR / f"{name}.png"
+        dst = OUT / "screenshots" / "title" / f"forma_setback_{name}.png"
+        copy(src, dst)
+        thumb(src, OUT / "screenshots" / "title" / "thumb" / f"{name}.jpg", 960)
+        title_files[lang] = dst
+
+    for lang in ("en", "zh_TW"):
+        shot_zip_items = [(p, p.name) for p in gameplay_files] + [
+            (title_files[lang], title_files[lang].name)
+        ]
+        zip_items(shot_zip_items, zips / f"forma_setback_screenshots_{lang}.zip")
+
+    # 3. Key art (v10)
+    art_files: list[Path] = []
+    for src, out_name in KEYART:
         dst = OUT / "keyart" / out_name
         copy(src, dst)
         thumb(src, OUT / "keyart" / "thumb" / (Path(out_name).stem + ".jpg"), 1200)
-        art.append(dst)
-    zip_dir(art, zips / "forma_setback_keyart.zip")
-    for src_name, out_name in CARD_THUMBS:
-        thumb(STORE / "capsules" / src_name, OUT / "keyart" / "thumb" / (Path(out_name).stem + ".jpg"), 1200)
+        art_files.append(dst)
+    zip_items([(p, p.name) for p in art_files], zips / "forma_setback_keyart.zip")
 
-    gifs = []
+    for src, out_name in CARD_THUMBS:
+        thumb(src, OUT / "keyart" / "thumb" / (Path(out_name).stem + ".jpg"), 1200)
+
+    # 4. Gameplay GIFs
+    gif_files: list[Path] = []
     for name in GIFS:
+        src = GIFS_DIR / f"{name}.gif"
         dst = OUT / "gifs" / f"forma_setback_{name}.gif"
-        copy(STORE / "steam_upload" / "06_gifs" / f"{name}.gif", dst)
-        gifs.append(dst)
-    zip_dir(gifs, zips / "forma_setback_gifs.zip")
+        copy(src, dst)
+        gif_files.append(dst)
+    zip_items([(p, p.name) for p in gif_files], zips / "forma_setback_gifs.zip")
 
-    copy(TRAILER, OUT / "video" / "forma_setback_trailer_44s.mp4")
+    # 5. Trailers (v3 EN + zh_TW) and poster
+    for lang, src in TRAILERS.items():
+        copy(src, OUT / "video" / f"forma_setback_trailer_v3_{lang}.mp4")
+    thumb(TRAILER_POSTER, OUT / "video" / "trailer_poster.jpg", 1200)
+
+    # 6. Fact sheets + all-in-one Press Kit ZIP (no MP4s inside so size stays light)
+    fact_en = OUT / "factsheet_en.txt"
+    fact_zh = OUT / "factsheet_zh_TW.txt"
+    fact_en.write_text(FACTSHEET_EN, encoding="utf-8")
+    fact_zh.write_text(FACTSHEET_ZH, encoding="utf-8")
+
+    bundle: list[tuple[Path, str]] = [
+        (fact_en, "factsheet_en.txt"),
+        (fact_zh, "factsheet_zh_TW.txt"),
+    ]
+    bundle.extend((p, f"keyart/{p.name}") for p in art_files)
+    bundle.extend((p, f"screenshots/{p.name}") for p in gameplay_files)
+    bundle.extend((title_files[lang], f"screenshots/{title_files[lang].name}") for lang in ("en", "zh_TW"))
+    bundle.extend((p, f"gifs/{p.name}") for p in gif_files)
+    zip_items(bundle, zips / "forma_setback_presskit.zip")
 
     total = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file())
     print(f"Press kit assets written to {OUT} ({total / 1e6:.1f} MB)")
+    for z in sorted(zips.glob("*.zip")):
+        print(f"  ZIP: {z.name} ({z.stat().st_size / 1e6:.2f} MB)")
 
 
 if __name__ == "__main__":

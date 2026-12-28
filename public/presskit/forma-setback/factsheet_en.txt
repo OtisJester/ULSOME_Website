@@ -1,0 +1,51 @@
+FORMA SETBACK — PRESS KIT FACT SHEET
+====================================
+
+Title:        Forma Setback (Traditional Chinese: 逆時筆記)
+Tagline:      Sketch your past. Solve your present.
+Developer:    ULSOME (Otis Chang / OtisJester)
+Publisher:    Self-published
+Release:      Full Release — TBA (Free Demo available: 7 chapters, 38 handcrafted puzzles)
+Platforms:    Windows 10/11 (64-bit, Steam)
+Price:        US$ 6.99 (regional pricing applies)
+Genre:        Puzzle platformer · time manipulation
+Players:      Single-player
+Languages:    English, Traditional Chinese, Simplified Chinese (interface & text);
+              Japanese & Korean planned
+Controls:     Keyboard, full controller support (Xbox / PlayStation)
+Engine:       Godot
+
+LINKS
+-----
+Steam:        https://store.steampowered.com/app/3393020/
+Discord:      https://discord.gg/7yeDXAWgK9
+Website:      https://ulsome.com
+Press Kit:    https://ulsome.com/presskit/forma-setback/
+Email:        otis@ulsome.com
+
+DESCRIPTION
+-----------
+Forma Setback is a 2D time-rewind puzzle platformer drawn on the graph paper of
+a living engineering notebook. Every loop lasts just 10 seconds. When one of you
+isn't enough, rewind — and the past you replays every move as a colored-ink
+echo, working alongside you.
+
+Echoes freeze in place the instant you rewind, even mid-jump, becoming stepping
+stones, laser shields, and moving ferries. Four-way gravity walls give each body
+its own floor, reverse rounds send your past walking backward through time, and
+Time Flip (C) lets you reverse the flow of time mid-run. Every page is a compact
+puzzle built around a single "Aha!" twist — no twitch reflexes, instant retries,
+no filler.
+
+CONTENTS OF THIS ARCHIVE
+------------------------
+- keyart/       4 PNG files (1232x706 & 748x896, EN & zh_TW)
+- screenshots/  9 PNG files (7 clean gameplay + 2 localized title screens, 1920x1080)
+- gifs/         4 GIF files (600x338 gameplay loops)
+- Trailers (EN & zh_TW, 1920x1080 MP4, 52s) are available for direct download on
+  the press kit web page.
+
+USAGE PERMISSION
+----------------
+You may use these assets in coverage of Forma Setback. Videos and screenshots
+may be used in reviews, previews and streams, including monetized ones.
