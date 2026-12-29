@@ -172,6 +172,13 @@ let rafId = 0;
 let lastTs = 0;
 let ambientPhase = 0;
 
+// Camera (pan & zoom over world space)
+const CAM_MIN_SCALE = 0.42;
+const CAM_MAX_SCALE = 2.2;
+const cam = { x: 0, y: 0, scale: 1 };
+let camDirty = false;
+let resultDockVisible = false;
+
 let puzzleIdx = 0;
 let puzzleTogglesLeft = 0;
 let puzzleSparksLeft = 0;
@@ -250,7 +257,8 @@ function loadGraphState(def) {
   hintTarget = null;
   hintTimer = 0;
   hideHintToast();
-  hideModal();
+  hideResultDock();
+  fitCamera(false);
   updateAllUI();
   ensureAnimLoop();
 }
@@ -315,49 +323,113 @@ function listDuelLegalActions(stateActive, lockedEdge) {
 }
 
 /* =========================================================
-   5. COORDINATES & EFFECTS
+   5. CAMERA, COORDINATES & EFFECTS
    ========================================================= */
 const wait = ms => new Promise(res => setTimeout(res, ms));
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 function getCanvasSize() {
   const rect = document.getElementById('canvasWrap').getBoundingClientRect();
   return { w: Math.max(260, rect.width), h: Math.max(300, rect.height) };
 }
 
-function nodeScreenPos(i, w, h) {
-  const padX = Math.min(72, w * 0.09);
-  const padTop = w < 640 ? 94 : 78;
-  const padBot = 76;
+function getWorldSize() {
   return {
-    x: padX + graph.pos[i][0] * (w - padX * 2),
-    y: padTop + graph.pos[i][1] * (h - padTop - padBot)
+    ww: graph?.worldW || 780,
+    wh: graph?.worldH || 520
   };
 }
 
-function getNodeRadius(w, h) {
-  const base = Math.min(w, h);
-  if (graph.isGrid) return Math.max(16, Math.min(22, base * 0.044));
-  if (graph.n >= 12) return Math.max(19, Math.min(25, base * 0.052));
-  if (graph.n >= 7) return Math.max(24, Math.min(31, base * 0.062));
-  if (graph.n <= 4) return Math.max(31, Math.min(40, base * 0.078));
-  return Math.max(27, Math.min(35, base * 0.068));
+function getWorldNodeRadius() {
+  return graph?.isGrid ? 24 : 33;
+}
+
+function nodeWorldPos(i) {
+  const { ww, wh } = getWorldSize();
+  return {
+    x: graph.pos[i][0] * ww,
+    y: graph.pos[i][1] * wh
+  };
+}
+
+function worldToScreen(wx, wy) {
+  return {
+    x: cam.x + wx * cam.scale,
+    y: cam.y + wy * cam.scale
+  };
+}
+
+function screenToWorld(sx, sy) {
+  return {
+    x: (sx - cam.x) / cam.scale,
+    y: (sy - cam.y) / cam.scale
+  };
+}
+
+function clampCamera() {
+  if (!graph) return;
+  const { w, h } = getCanvasSize();
+  const { ww, wh } = getWorldSize();
+  const scaledW = ww * cam.scale;
+  const scaledH = wh * cam.scale;
+  const padX = Math.min(110, w * 0.24);
+  const padY = Math.min(110, h * 0.22);
+  const minX = padX - scaledW;
+  const maxX = w - padX;
+  const minY = padY - scaledH;
+  const maxY = h - padY;
+  cam.x = minX <= maxX ? clamp(cam.x, minX, maxX) : (w - scaledW) / 2;
+  cam.y = minY <= maxY ? clamp(cam.y, minY, maxY) : (h - scaledH) / 2;
+}
+
+function fitCamera(exactFit = false) {
+  if (!graph) return;
+  const { w, h } = getCanvasSize();
+  const { ww, wh } = getWorldSize();
+  const isMobile = w < 640;
+  const sidePad = isMobile ? 16 : 34;
+  const topPad = isMobile ? 90 : 66;
+  const botPad = isMobile ? 74 : 72;
+  const safeW = Math.max(160, w - sidePad * 2);
+  const safeH = Math.max(180, h - topPad - botPad);
+  const fitScale = Math.min(safeW / ww, safeH / wh);
+  const minInit = exactFit ? CAM_MIN_SCALE : (isMobile ? 0.50 : CAM_MIN_SCALE);
+  cam.scale = clamp(fitScale, minInit, exactFit ? 1.25 : 1.22);
+  cam.x = sidePad + (safeW - ww * cam.scale) / 2;
+  cam.y = topPad + (safeH - wh * cam.scale) / 2;
+  camDirty = false;
+}
+
+function zoomAt(sx, sy, nextScale) {
+  const clamped = clamp(nextScale, CAM_MIN_SCALE, CAM_MAX_SCALE);
+  if (Math.abs(clamped - cam.scale) < 1e-4) return;
+  const wp = screenToWorld(sx, sy);
+  cam.scale = clamped;
+  cam.x = sx - wp.x * cam.scale;
+  cam.y = sy - wp.y * cam.scale;
+  camDirty = true;
+  clampCamera();
+}
+
+function canShowToggleUI() {
+  return mode !== 'puzzle' || (PUZZLE_LEVELS[puzzleIdx]?.toggleBudget || 0) > 0;
 }
 
 function spawnRipple(x, y, r, color) {
-  ripples.push({ x, y, r: r * 0.85, maxR: r * 2.55, t: 0, dur: 460, color });
+  ripples.push({ x, y, r: r * 0.85, maxR: r * 2.55, t: 0, dur: 760, color });
 }
 
 function spawnBurst(x, y, color, count = 11, shard = false) {
   for (let i = 0; i < count; i++) {
     const a = Math.random() * Math.PI * 2;
-    const spd = (shard ? 72 : 48) + Math.random() * (shard ? 145 : 100);
+    const spd = (shard ? 76 : 52) + Math.random() * (shard ? 140 : 96);
     particles.push({
       x, y,
       vx: Math.cos(a) * spd,
       vy: Math.sin(a) * spd,
       r: shard ? 3.5 + Math.random() * 3.5 : 2.2 + Math.random() * 2.6,
       t: 0,
-      dur: shard ? 620 + Math.random() * 240 : 420 + Math.random() * 220,
+      dur: shard ? 720 + Math.random() * 240 : 650 + Math.random() * 250,
       color,
       shard
     });
@@ -365,23 +437,22 @@ function spawnBurst(x, y, color, count = 11, shard = false) {
 }
 
 function spawnPopup(x, y, text, color) {
-  popups.push({ x, y, text, color, t: 0, dur: 940 });
+  popups.push({ x, y, text, color, t: 0, dur: 1350 });
 }
 
 function triggerShatterFlash() {
   const f = document.getElementById('shatterFlash');
   f.style.opacity = '1';
-  setTimeout(() => { f.style.opacity = '0'; }, 260);
+  setTimeout(() => { f.style.opacity = '0'; }, 280);
 }
 
 function spawnWaveProjectiles(firing, dur) {
-  const { w, h } = getCanvasSize();
-  const r = getNodeRadius(w, h);
+  const r = getWorldNodeRadius();
   for (const u of firing) {
-    const pu = nodeScreenPos(u, w, h);
+    const pu = nodeWorldPos(u);
     const col = graph.types[u] === 'glass' ? palette.error : (graph.types[u] === 'target' ? palette.warning : palette.primary);
     for (const v of adj[u]) {
-      const pv = nodeScreenPos(v, w, h);
+      const pv = nodeWorldPos(v);
       projectiles.push({ x0: pu.x, y0: pu.y, x1: pv.x, y1: pv.y, t: 0, dur, color: col, isVent: false });
     }
     if (graph.vents[u] > 0) {
@@ -389,8 +460,8 @@ function spawnWaveProjectiles(firing, dur) {
         projectiles.push({
           x0: pu.x + Math.cos(ang) * r,
           y0: pu.y + Math.sin(ang) * r,
-          x1: pu.x + Math.cos(ang) * (r + 28),
-          y1: pu.y + Math.sin(ang) * (r + 28),
+          x1: pu.x + Math.cos(ang) * (r + 30),
+          y1: pu.y + Math.sin(ang) * (r + 30),
           t: 0, dur, color: palette.muted, isVent: true
         });
       }
@@ -400,14 +471,13 @@ function spawnWaveProjectiles(firing, dur) {
 
 async function resolveWaves(opts = {}) {
   const fast = Boolean(opts.fast);
-  const stepDur = fast ? 140 : 285;
+  const stepDur = fast ? 280 : 570;
   let localWaves = 0;
   let localTopples = 0;
   let localOuterTopples = 0;
   let glassHit = false;
   const maxWaves = mode === 'sandbox' ? 120 : 60;
-  const { w, h } = getCanvasSize();
-  const r = getNodeRadius(w, h);
+  const r = getWorldNodeRadius();
 
   while (localWaves < maxWaves) {
     const firing = [];
@@ -423,7 +493,7 @@ async function resolveWaves(opts = {}) {
       if (odom[u] > maxOdom) maxOdom = odom[u];
       pulses[u] = 1.28;
       sinkTotal += graph.vents[u];
-      const pu = nodeScreenPos(u, w, h);
+      const pu = nodeWorldPos(u);
 
       if (graph.types[u] === 'glass') {
         glassHit = true;
@@ -468,7 +538,7 @@ async function resolveWaves(opts = {}) {
     }
     updateAllUI();
     ensureAnimLoop();
-    await wait(fast ? 40 : 90);
+    await wait(fast ? 80 : 180);
     if (glassHit && mode !== 'sandbox') break;
   }
   return { waves: localWaves, topples: localTopples, outerTopples: localOuterTopples, glassHit };
@@ -478,8 +548,7 @@ async function executeAction(act, opts = {}) {
   if (animating) return null;
   animating = true;
   const fast = Boolean(opts.fast);
-  const { w, h } = getCanvasSize();
-  const r = getNodeRadius(w, h);
+  const r = getWorldNodeRadius();
 
   let verb = 'spark';
   if (act.kind === 'toggle') {
@@ -488,16 +557,16 @@ async function executeAction(act, opts = {}) {
     edgeActive[act.idx] = !wasActive;
     recomputeTopology();
     const [u, v] = graph.edges[act.idx];
-    const pu = nodeScreenPos(u, w, h);
-    const pv = nodeScreenPos(v, w, h);
+    const pu = nodeWorldPos(u);
+    const pv = nodeWorldPos(v);
     const mx = (pu.x + pv.x) / 2;
     const my = (pu.y + pv.y) / 2;
     pulses[u] = 0.88;
     pulses[v] = 0.88;
-    slashes.push({ x: mx, y: my, t: 0, dur: 380, color: verb === 'cut' ? palette.error : palette.success, kind: verb });
+    slashes.push({ x: mx, y: my, t: 0, dur: 600, color: verb === 'cut' ? palette.error : palette.success, kind: verb });
     if (!fast) {
       spawnBurst(mx, my, verb === 'cut' ? palette.error : palette.success, 10, verb === 'cut');
-      spawnPopup(mx, my - 12, verb === 'cut' ? '拉閘 −1' : '併聯 +1', verb === 'cut' ? palette.error : palette.success);
+      spawnPopup(mx, my - 14, verb === 'cut' ? '拉閘 −1' : '併聯 +1', verb === 'cut' ? palette.error : palette.success);
     }
     if (!opts.silent) {
       if (verb === 'cut') playCutSound();
@@ -506,14 +575,14 @@ async function executeAction(act, opts = {}) {
   } else {
     chips[act.idx]++;
     pulses[act.idx] = 1.05;
-    const p = nodeScreenPos(act.idx, w, h);
+    const p = nodeWorldPos(act.idx);
     spawnRipple(p.x, p.y, r, palette.primary);
     if (!opts.silent) playDropSound();
   }
 
   updateAllUI();
   ensureAnimLoop();
-  await wait(fast ? 65 : 150);
+  await wait(fast ? 130 : 300);
   const res = await resolveWaves(opts);
   animating = false;
   updateAllUI();
@@ -561,6 +630,7 @@ function renderStageStrip() {
   const cBox = document.getElementById('challengePills');
   tBox.innerHTML = '';
   cBox.innerHTML = '';
+  let activeBtn = null;
   PUZZLE_LEVELS.forEach((lv, i) => {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -571,8 +641,16 @@ function renderStageStrip() {
     btn.className = `stage-pill mono${isCur ? ' current' : isDone ? ' done' : ''}`;
     btn.addEventListener('click', () => loadPuzzle(i));
     (lv.isTutorial ? tBox : cBox).appendChild(btn);
+    if (isCur) activeBtn = btn;
   });
   document.getElementById('progressBadge').textContent = `復電 ${puzzleSolved.size} / ${PUZZLE_LEVELS.length}`;
+  if (activeBtn) {
+    const scroller = activeBtn.closest('.stage-groups');
+    if (scroller && scroller.scrollWidth > scroller.clientWidth) {
+      const targetLeft = activeBtn.offsetLeft - scroller.offsetLeft - (scroller.clientWidth - activeBtn.offsetWidth) / 2;
+      scroller.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+    }
+  }
 }
 
 async function handlePuzzleAction(act) {
@@ -611,9 +689,9 @@ async function handlePuzzleAction(act) {
 
   if (glassFailed) {
     puzzleEnded = true;
-    showModal({
+    showResultDock({
       icon: '💥', iconColor: palette.error,
-      title: '變電所過載跳脫！', sub: '紅色六角變電所一旦滿載就會爆站。',
+      title: '變電所過載跳脫！', sub: '紅色六角變電所一旦滿載就會爆站（可拖曳檢視最終電網）。',
       stats: [`${waveCount} 波湧浪`, `${odom.reduce((a, b) => a + b, 0)} 次跳電`],
       insight: '試試先合上備用線路擴容護站，或拉閘隔離衝擊迴路。',
       actions: [
@@ -628,7 +706,7 @@ async function handlePuzzleAction(act) {
     playWinSound();
     renderStageStrip();
     const hasNext = puzzleIdx < PUZZLE_LEVELS.length - 1;
-    showModal({
+    showResultDock({
       icon: '⚡', iconColor: palette.warning,
       title: lv.isTutorial ? `教學完成 · ${lv.name}` : 'GRID RESTORED!',
       sub: `${lv.code} · ${lv.name} (${lv.en})`,
@@ -636,12 +714,12 @@ async function handlePuzzleAction(act) {
       insight: lv.insight,
       actions: [
         { label: '重玩本關', action: () => loadPuzzle(puzzleIdx) },
-        ...(hasNext ? [{ label: puzzleIdx === 2 ? '進入任務 04 →' : '下一任務 →', action: () => loadPuzzle(puzzleIdx + 1), primary: true }] : [])
+        ...(hasNext ? [{ label: puzzleIdx === 4 ? '進入任務 06 →' : '下一任務 →', action: () => loadPuzzle(puzzleIdx + 1), primary: true }] : [])
       ]
     });
   } else if (puzzleTogglesLeft === 0 && puzzleSparksLeft === 0) {
     puzzleEnded = true;
-    showModal({
+    showResultDock({
       icon: '⏻', iconColor: palette.warning,
       title: '調度指令耗盡', sub: '尚有核心區未達滿載復電。',
       stats: [`${waveCount} 波`, `${odom.reduce((a, b) => a + b, 0)} 跳電`],
@@ -671,7 +749,7 @@ function undoPuzzle() {
   puzzleEnded = false;
   hintTarget = null;
   hintTimer = 0;
-  hideModal();
+  hideResultDock();
   hideHintToast();
   updateAllUI();
   ensureAnimLoop();
@@ -730,7 +808,7 @@ async function handleDuelAction(act) {
   const eLabel = act.kind === 'toggle' ? `(${graph.edges[act.idx][0]}–${graph.edges[act.idx][1]})` : '';
   if (res.glassHit) {
     duelOver = true;
-    showModal({
+    showResultDock({
       icon: '💥', iconColor: palette.error, title: '主變過載 · 我方落敗',
       sub: '中央主變電所在我方回合跳脫爆站。',
       stats: [`我方 ${duelPlayerScore}`, `AI ${duelAiScore}`],
@@ -749,7 +827,7 @@ async function handleDuelAction(act) {
   if (duelPlayerScore >= DUEL_WIN_SCORE) {
     duelOver = true;
     playWinSound();
-    showModal({
+    showResultDock({
       icon: '⚡', iconColor: palette.warning, title: 'VICTORY · 調度獲勝！',
       sub: '我方率先安全達成 8 分調度配額！',
       stats: [`我方 ${duelPlayerScore}`, `AI ${duelAiScore}`],
@@ -803,7 +881,7 @@ async function runAiTurn() {
   if (res.glassHit) {
     duelOver = true;
     playWinSound();
-    showModal({
+    showResultDock({
       icon: '⚡', iconColor: palette.warning, title: 'VICTORY · AI 主變爆站',
       sub: '我方迫著成功讓 AI 無路可退！',
       stats: [`我方 ${duelPlayerScore}`, `AI ${duelAiScore}`],
@@ -822,7 +900,7 @@ async function runAiTurn() {
   if (duelAiScore >= DUEL_WIN_SCORE) {
     duelOver = true;
     playShatterSound();
-    showModal({
+    showResultDock({
       icon: '✕', iconColor: palette.error, title: 'AI 率先達標',
       sub: '對方搶先完成 8 分調度配額。',
       stats: [`我方 ${duelPlayerScore}`, `AI ${duelAiScore}`],
@@ -915,14 +993,14 @@ function hideHintToast() {
   document.getElementById('hintToast').classList.add('hidden');
 }
 
-function showModal({ icon, iconColor, title, sub, stats, insight, actions }) {
-  document.getElementById('modalIcon').textContent = icon;
-  document.getElementById('modalIcon').style.color = iconColor;
-  document.getElementById('modalTitle').textContent = title;
-  document.getElementById('modalSub').textContent = sub;
-  document.getElementById('modalStats').innerHTML = (stats || []).map(s => `<span class="stat-chip">${s}</span>`).join('');
-  document.getElementById('modalInsight').textContent = insight || '';
-  const actEl = document.getElementById('modalActions');
+function showResultDock({ icon, iconColor, title, sub, stats, insight, actions }) {
+  document.getElementById('dockIcon').textContent = icon;
+  document.getElementById('dockIcon').style.color = iconColor;
+  document.getElementById('dockTitle').textContent = title;
+  document.getElementById('dockSub').textContent = sub;
+  document.getElementById('dockStats').innerHTML = (stats || []).map(s => `<span class="stat-chip">${s}</span>`).join('');
+  document.getElementById('dockInsight').textContent = insight || '';
+  const actEl = document.getElementById('dockActions');
   actEl.innerHTML = '';
   for (const a of actions) {
     const b = document.createElement('button');
@@ -932,11 +1010,15 @@ function showModal({ icon, iconColor, title, sub, stats, insight, actions }) {
     b.addEventListener('click', a.action);
     actEl.appendChild(b);
   }
-  document.getElementById('modalOverlay').classList.remove('hidden');
+  resultDockVisible = true;
+  document.getElementById('resultDock').classList.remove('hidden');
+  document.getElementById('bottomPillWrap').classList.add('hidden');
 }
 
-function hideModal() {
-  document.getElementById('modalOverlay').classList.add('hidden');
+function hideResultDock() {
+  resultDockVisible = false;
+  document.getElementById('resultDock').classList.add('hidden');
+  document.getElementById('bottomPillWrap').classList.toggle('hidden', mode === 'sandbox');
 }
 
 function updateAllUI() {
@@ -949,19 +1031,23 @@ function updateAllUI() {
     tag.style.color = palette.card;
     document.getElementById('hudStageName').textContent = lv.name;
 
+    const chipToggle = document.getElementById('chipToggle');
+    chipToggle.classList.toggle('hidden', lv.toggleBudget === 0);
     document.getElementById('hudToggleVal').textContent = `${puzzleTogglesLeft}/${lv.toggleBudget}`;
-    document.getElementById('chipToggle').style.opacity = puzzleTogglesLeft > 0 ? '1' : '0.42';
-    document.getElementById('chipToggle').style.borderColor = puzzleTogglesLeft > 0 ? palette.success : palette.border;
+    chipToggle.style.opacity = puzzleTogglesLeft > 0 ? '1' : '0.42';
+    chipToggle.style.borderColor = puzzleTogglesLeft > 0 ? palette.success : palette.border;
 
+    const chipSpark = document.getElementById('chipSpark');
     document.getElementById('hudSparkVal').textContent = `${puzzleSparksLeft}/${lv.sparkBudget}`;
-    document.getElementById('chipSpark').style.opacity = puzzleSparksLeft > 0 ? '1' : '0.42';
-    document.getElementById('chipSpark').style.borderColor = puzzleSparksLeft > 0 ? palette.warning : palette.border;
+    chipSpark.style.opacity = lv.sparkBudget === 0 ? '0.42' : (puzzleSparksLeft > 0 ? '1' : '0.42');
+    chipSpark.style.borderColor = puzzleSparksLeft > 0 ? palette.warning : palette.border;
 
     document.getElementById('hudTargets').innerHTML = graph.types.map((t, i) => t !== 'target' ? '' :
       `<span style="color:${odom[i] >= 1 ? palette.warning : palette.muted}; font-size:13px" title="核心區 #${i}">${odom[i] >= 1 ? '⚡' : '◇'}</span>`
     ).join('');
     document.getElementById('undoBtn').disabled = animating || puzzleUndoStack.length === 0;
     document.getElementById('bottomPill').textContent = getHoverText() || lv.goal;
+    if (!resultDockVisible) document.getElementById('bottomPillWrap').classList.remove('hidden');
   } else if (mode === 'duel') {
     document.getElementById('duelPlayerScore').textContent = duelPlayerScore;
     document.getElementById('duelAiScore').textContent = duelAiScore;
@@ -1029,7 +1115,7 @@ function getHoverText() {
     const fire = chips[hoverNode] + 1 >= deg[hoverNode];
     return `${name} #${hoverNode} · ${chips[hoverNode]}/${deg[hoverNode]} → +1${fire ? (graph.types[hoverNode] === 'glass' ? ' ⚠ 爆站!' : ' ⚡ 湧浪!') : ''}`;
   }
-  if (hoverEdge >= 0 && hoverEdge < graph.edges.length) {
+  if (hoverEdge >= 0 && hoverEdge < graph.edges.length && canShowToggleUI()) {
     const [u, v] = graph.edges[hoverEdge];
     if (mode === 'duel' && hoverEdge === duelLockedEdge) return `線路 (${u}–${v}) · 鎖閘冷卻`;
     const leg = isEdgeToggleLegal(hoverEdge);
@@ -1046,7 +1132,7 @@ function getHoverText() {
 }
 
 /* =========================================================
-   8. ON-CANVAS TUTORIAL CALLOUTS (01–03)
+   8. ON-CANVAS TUTORIAL CALLOUTS (01–04)
    ========================================================= */
 function getTutorialCallouts() {
   if (mode !== 'puzzle' || puzzleEnded || animating) return [];
@@ -1055,17 +1141,22 @@ function getTutorialCallouts() {
   const step = puzzleActionHistory.length;
   if (lv.id === 1 && step === 0) {
     return [
+      { kind: 'node', idx: 0, text: '點此送電 ⚡ 讓金色核心區復電！', dy: -1, color: palette.warning }
+    ];
+  }
+  if (lv.id === 2 && step === 0) {
+    return [
       { kind: 'node', idx: 0, text: '點此送電 ⚡ 觸發往復突波', dy: -1, color: palette.primary },
       { kind: 'node', idx: 2, text: '停電核心 2/4（充飽即復電）', dy: 1, color: palette.warning }
     ];
   }
-  if (lv.id === 2 && step === 0) {
+  if (lv.id === 3 && step === 0) {
     return [
       { kind: 'edge', idx: 2, text: '點此拉開閘刀（乘載 −1）', dy: -1, color: palette.error },
       { kind: 'node', idx: 1, text: '3/4 → 3/3 瞬間卸載湧浪！', dy: -1, color: palette.warning }
     ];
   }
-  if (lv.id === 3) {
+  if (lv.id === 4) {
     if (step === 0) {
       return [
         { kind: 'edge', idx: 2, text: '① 先合閘併聯（擴容 +1 護站）', dy: -1, color: palette.success },
@@ -1079,30 +1170,32 @@ function getTutorialCallouts() {
   return [];
 }
 
-function drawCallouts(positions, rBase, w, h) {
+function drawCallouts(worldPositions, rWorld, w, h) {
   const list = getTutorialCallouts();
   if (!list.length) return;
   ctx.save();
   for (const c of list) {
-    let ax = 0;
-    let ay = 0;
-    let anchorOffset = rBase + 11;
+    let sp;
+    let anchorOffset = rWorld * cam.scale + 11;
     if (c.kind === 'node') {
-      ax = positions[c.idx].x;
-      ay = positions[c.idx].y;
+      sp = worldToScreen(worldPositions[c.idx].x, worldPositions[c.idx].y);
     } else {
       const [u, v] = graph.edges[c.idx];
-      ax = (positions[u].x + positions[v].x) / 2;
-      ay = (positions[u].y + positions[v].y) / 2;
-      anchorOffset = 15;
+      sp = worldToScreen(
+        (worldPositions[u].x + worldPositions[v].x) / 2,
+        (worldPositions[u].y + worldPositions[v].y) / 2
+      );
+      anchorOffset = 15 * cam.scale;
     }
+    const ax = sp.x;
+    const ay = sp.y;
     ctx.font = '700 12px system-ui, -apple-system, sans-serif';
     const tw = ctx.measureText(c.text).width;
-    const bw = tw + 18;
+    const bw = Math.min(w - 20, tw + 18);
     const bh = 26;
     const byCenter = ay + c.dy * (anchorOffset + 26);
     const bx = Math.max(10, Math.min(w - bw - 10, ax - bw / 2));
-    const by = Math.max(68, Math.min(h - bh - 64, byCenter - bh / 2));
+    const by = Math.max(w < 640 ? 88 : 66, Math.min(h - bh - 62, byCenter - bh / 2));
 
     ctx.beginPath();
     ctx.moveTo(ax, ay + c.dy * anchorOffset);
@@ -1240,24 +1333,27 @@ function draw(now = performance.now()) {
     const mag = shatterShake * 8;
     ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
   }
+  ctx.translate(cam.x, cam.y);
+  ctx.scale(cam.scale, cam.scale);
 
-  const rBase = getNodeRadius(w, h);
-  const positions = Array.from({ length: graph.n }, (_, i) => nodeScreenPos(i, w, h));
+  const rBase = getWorldNodeRadius();
+  const positions = Array.from({ length: graph.n }, (_, i) => nodeWorldPos(i));
   const breath = 0.5 + 0.5 * Math.sin(now * 0.0065);
-  const canToggleNow = (mode !== 'puzzle') || puzzleTogglesLeft > 0;
+  const showToggleUI = canShowToggleUI();
+  const canToggleNow = showToggleUI && ((mode !== 'puzzle') || puzzleTogglesLeft > 0);
 
-  // 1. Ground (⏚) dashed stubs clamped inside viewport
+  // 1. Ground (⏚) dashed stubs in world space
   ctx.lineWidth = 1.7;
   ctx.strokeStyle = palette.ground;
   for (let i = 0; i < graph.n; i++) {
     if (graph.vents[i] <= 0) continue;
     const p = positions[i];
-    const stubLen = graph.isGrid ? rBase + 11 : rBase + 21;
+    const stubLen = graph.isGrid ? rBase + 13 : rBase + 22;
     for (const a of getVentAngles(i, graph.vents[i])) {
       const x1 = p.x + Math.cos(a) * (rBase + 5);
       const y1 = p.y + Math.sin(a) * (rBase + 5);
-      const x2 = Math.max(14, Math.min(w - 14, p.x + Math.cos(a) * stubLen));
-      const y2 = Math.max(14, Math.min(h - 14, p.y + Math.sin(a) * stubLen));
+      const x2 = p.x + Math.cos(a) * stubLen;
+      const y2 = p.y + Math.sin(a) * stubLen;
       ctx.setLineDash([4, 3]);
       ctx.beginPath();
       ctx.moveTo(x1, y1);
@@ -1323,7 +1419,7 @@ function draw(now = performance.now()) {
       ctx.restore();
     }
 
-    if (!graph.isGrid || isHover || isLocked || !isAct) {
+    if (showToggleUI && (!graph.isGrid || isHover || isLocked || !isAct)) {
       const mx = (pu.x + pv.x) / 2;
       const my = (pu.y + pv.y) / 2;
       const leg = isEdgeToggleLegal(e);
@@ -1622,8 +1718,8 @@ function draw(now = performance.now()) {
     ctx.restore();
   }
 
-  drawCallouts(positions, rBase, w, h);
   ctx.restore();
+  drawCallouts(positions, rBase, w, h);
 }
 
 function tickEffects(ts) {
@@ -1675,24 +1771,28 @@ function pointToSegDist(px, py, x1, y1, x2, y2) {
 
 function hitTest(clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
-  const mx = clientX - rect.left;
-  const my = clientY - rect.top;
-  const r = getNodeRadius(rect.width, rect.height);
+  const wp = screenToWorld(clientX - rect.left, clientY - rect.top);
+  const mx = wp.x;
+  const my = wp.y;
+  const r = getWorldNodeRadius();
+  const padNode = 10 / cam.scale;
   let bestNode = -1;
-  let bestND = r + 7;
+  let bestND = r + Math.min(18, padNode);
   for (let i = 0; i < graph.n; i++) {
-    const p = nodeScreenPos(i, rect.width, rect.height);
+    const p = nodeWorldPos(i);
     const d = Math.hypot(mx - p.x, my - p.y);
     if (d <= bestND) { bestND = d; bestNode = i; }
   }
   if (bestNode >= 0) return { kind: 'spark', idx: bestNode };
 
+  if (!canShowToggleUI()) return null;
+
   let bestEdge = -1;
-  let bestED = 15;
+  let bestED = Math.max(16, 18 / cam.scale);
   for (let e = 0; e < graph.edges.length; e++) {
     const [u, v] = graph.edges[e];
-    const pu = nodeScreenPos(u, rect.width, rect.height);
-    const pv = nodeScreenPos(v, rect.width, rect.height);
+    const pu = nodeWorldPos(u);
+    const pv = nodeWorldPos(v);
     const md = Math.hypot(mx - (pu.x + pv.x) / 2, my - (pu.y + pv.y) / 2);
     const sd = pointToSegDist(mx, my, pu.x, pu.y, pv.x, pv.y);
     const dist = Math.min(sd, md - 3);
@@ -1702,10 +1802,85 @@ function hitTest(clientX, clientY) {
   return null;
 }
 
+// Pointer pan/drag, 2-finger pinch zoom & wheel zoom
+const activePointers = new Map();
+let dragLast = null;
+let dragDist = 0;
+let isDragging = false;
+let pinchPrevDist = 0;
+let wasPinch = false;
+
+function dispatchCanvasTap(clientX, clientY) {
+  ensureAudio();
+  const act = hitTest(clientX, clientY);
+  if (!act) return;
+  if (mode === 'puzzle') handlePuzzleAction(act);
+  else if (mode === 'duel') handleDuelAction(act);
+  else handleSandboxAction(act);
+}
+
+canvas.addEventListener('pointerdown', e => {
+  if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+  canvas.setPointerCapture(e.pointerId);
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (activePointers.size === 1) {
+    dragLast = { x: e.clientX, y: e.clientY };
+    dragDist = 0;
+    isDragging = false;
+    wasPinch = false;
+  } else if (activePointers.size === 2) {
+    const pts = [...activePointers.values()];
+    pinchPrevDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+    wasPinch = true;
+    isDragging = true;
+    canvas.classList.add('dragging');
+    hoverNode = -1;
+    hoverEdge = -1;
+    updateAllUI();
+  }
+});
+
 canvas.addEventListener('pointermove', e => {
+  if (activePointers.has(e.pointerId)) {
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointers.size === 2) {
+      const pts = [...activePointers.values()];
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const rect = canvas.getBoundingClientRect();
+      const midX = (pts[0].x + pts[1].x) / 2 - rect.left;
+      const midY = (pts[0].y + pts[1].y) / 2 - rect.top;
+      if (pinchPrevDist > 6) zoomAt(midX, midY, cam.scale * (dist / pinchPrevDist));
+      pinchPrevDist = dist;
+      return;
+    }
+    if (activePointers.size === 1 && dragLast) {
+      const dx = e.clientX - dragLast.x;
+      const dy = e.clientY - dragLast.y;
+      dragLast = { x: e.clientX, y: e.clientY };
+      dragDist += Math.hypot(dx, dy);
+      if (dragDist > 7) {
+        isDragging = true;
+        cam.x += dx;
+        cam.y += dy;
+        camDirty = true;
+        clampCamera();
+        canvas.classList.add('dragging');
+        canvas.classList.remove('hover-target');
+        if (hoverNode !== -1 || hoverEdge !== -1) {
+          hoverNode = -1;
+          hoverEdge = -1;
+          updateAllUI();
+        }
+      }
+      return;
+    }
+  }
+
+  if (e.pointerType === 'touch') return;
   const h = hitTest(e.clientX, e.clientY);
   const hn = h && h.kind === 'spark' ? h.idx : -1;
   const he = h && h.kind === 'toggle' ? h.idx : -1;
+  canvas.classList.toggle('hover-target', hn >= 0 || he >= 0);
   if (hn !== hoverNode || he !== hoverEdge) {
     hoverNode = hn;
     hoverEdge = he;
@@ -1713,19 +1888,54 @@ canvas.addEventListener('pointermove', e => {
   }
 });
 
-canvas.addEventListener('pointerleave', () => {
+function handlePointerUpOrCancel(e) {
+  const wasSingle = activePointers.size === 1;
+  activePointers.delete(e.pointerId);
+  if (activePointers.size < 2) pinchPrevDist = 0;
+  if (wasSingle) {
+    canvas.classList.remove('dragging');
+    if (e.type === 'pointerup' && !isDragging && !wasPinch) {
+      dispatchCanvasTap(e.clientX, e.clientY);
+    }
+    dragLast = null;
+    isDragging = false;
+    wasPinch = false;
+  } else if (activePointers.size === 1) {
+    const [rem] = activePointers.values();
+    dragLast = { x: rem.x, y: rem.y };
+  }
+}
+
+canvas.addEventListener('pointerup', handlePointerUpOrCancel);
+canvas.addEventListener('pointercancel', handlePointerUpOrCancel);
+
+canvas.addEventListener('pointerleave', e => {
+  if (activePointers.size > 0) return;
   hoverNode = -1;
   hoverEdge = -1;
+  canvas.classList.remove('hover-target');
   updateAllUI();
 });
 
-canvas.addEventListener('click', e => {
-  ensureAudio();
-  const act = hitTest(e.clientX, e.clientY);
-  if (!act) return;
-  if (mode === 'puzzle') handlePuzzleAction(act);
-  else if (mode === 'duel') handleDuelAction(act);
-  else handleSandboxAction(act);
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const rect = canvas.getBoundingClientRect();
+  const sx = e.clientX - rect.left;
+  const sy = e.clientY - rect.top;
+  const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+  zoomAt(sx, sy, cam.scale * factor);
+}, { passive: false });
+
+document.getElementById('zoomOutBtn').addEventListener('click', () => {
+  const { w, h } = getCanvasSize();
+  zoomAt(w / 2, h / 2, cam.scale / 1.2);
+});
+document.getElementById('zoomInBtn').addEventListener('click', () => {
+  const { w, h } = getCanvasSize();
+  zoomAt(w / 2, h / 2, cam.scale * 1.2);
+});
+document.getElementById('zoomFitBtn').addEventListener('click', () => {
+  fitCamera(true);
 });
 
 document.querySelectorAll('.mode-btn').forEach(btn => {
@@ -1760,13 +1970,19 @@ document.getElementById('sbAutoBtn').addEventListener('click', toggleAutoSandbox
 document.getElementById('sbHeatmapBtn').addEventListener('click', () => { sbHeatmap = !sbHeatmap; updateAllUI(); });
 document.getElementById('sbResetBtn').addEventListener('click', () => loadSandbox(sbPreset));
 
-window.addEventListener('resize', () => draw());
+window.addEventListener('resize', () => {
+  if (!camDirty) fitCamera(false);
+  else clampCamera();
+  draw();
+});
 
 // Expose debug handle matching repo prototype convention
 window.__gridlock1984 = {
   PUZZLE_LEVELS,
   switchMode,
   loadPuzzle,
+  fitCamera,
+  get cam() { return { ...cam }; },
   get state() { return { mode, puzzleIdx, chips, deg, edgeActive, odom, duelPlayerScore, duelAiScore, duelLockedEdge }; }
 };
 

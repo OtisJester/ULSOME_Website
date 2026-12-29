@@ -44,7 +44,7 @@
         <span class="stage-label">任務</span>
         <div id="challengePills" class="pill-row"></div>
       </div>
-      <div id="progressBadge" class="progress-badge mono">復電 0 / 9</div>
+      <div id="progressBadge" class="progress-badge mono">復電 0 / 20</div>
     </div>
 
     <!-- Full-Width Hero Dispatch Board -->
@@ -133,22 +133,33 @@
           </div>
         </div>
 
+        <!-- BOTTOM-LEFT COMPACT CAMERA CONTROLS -->
+        <div id="camControls" class="cam-controls" aria-label="畫面縮放與置中">
+          <button type="button" id="zoomOutBtn" class="cam-btn" title="縮小畫面" aria-label="縮小">−</button>
+          <button type="button" id="zoomFitBtn" class="cam-btn" title="置中並符合畫面" aria-label="置中">⌖</button>
+          <button type="button" id="zoomInBtn" class="cam-btn" title="放大畫面" aria-label="放大">＋</button>
+        </div>
+
         <!-- BOTTOM-CENTER FLOATING OBJECTIVE / DISPATCH LOG -->
         <div id="bottomPillWrap" class="bottom-pill-wrap">
           <div id="bottomPill" class="bottom-pill"></div>
         </div>
 
-        <!-- CENTER RESULT MODAL -->
-        <div id="modalOverlay" class="modal-overlay hidden">
-          <div class="modal-card">
-            <div id="modalIcon" class="modal-icon">⚡</div>
-            <div>
-              <div id="modalTitle" class="modal-title"></div>
-              <div id="modalSub" class="modal-sub"></div>
+        <!-- NON-BLOCKING RESULT DOCK (anchored at bottom; board stays clear & draggable) -->
+        <div id="resultDock" class="result-dock hidden" role="status" aria-live="polite">
+          <div class="dock-card">
+            <div class="dock-top">
+              <div class="dock-heading">
+                <span id="dockIcon" class="dock-icon">⚡</span>
+                <div class="dock-titles">
+                  <div id="dockTitle" class="dock-title"></div>
+                  <div id="dockSub" class="dock-sub"></div>
+                </div>
+              </div>
+              <div id="dockStats" class="dock-stats mono"></div>
             </div>
-            <div id="modalStats" class="modal-stats mono"></div>
-            <p id="modalInsight" class="modal-insight"></p>
-            <div id="modalActions" class="modal-actions"></div>
+            <p id="dockInsight" class="dock-insight"></p>
+            <div id="dockActions" class="dock-actions"></div>
           </div>
         </div>
       </div>

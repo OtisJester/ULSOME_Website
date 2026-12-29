@@ -8,8 +8,8 @@ import SiteFooter from "@/components/SiteFooter";
 import { gameCover } from "@/lib/gameCover";
 import { recordPlay, usePlayCounts } from "@/lib/playCounts";
 
-// Prototypes are listed in release order in the dictionary: the newest one
-// takes the large tile and the next two newest fill the side column.
+// Prototypes are listed newest-first in the dictionary, so the first three
+// fill the homepage shelf.
 
 function playUrl(game: Game) {
   return game.links.find((l) => l.platform === "web")?.url;
@@ -194,7 +194,7 @@ export default function Home() {
     .slice(0, 3);
   const flagship = steamGames[0];
   const otherSteamGames = steamGames.slice(1);
-  const prototypes = games.filter((g) => g.category === "prototype").reverse().slice(0, 3);
+  const prototypes = games.filter((g) => g.category === "prototype").slice(0, 3);
   const playCounts = usePlayCounts(prototypes.map((g) => g.id));
 
   return (
