@@ -23,6 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     return {
         title: `${game.title} — Press Kit`,
         description: game.tagline || `Press kit for ${game.title}: factsheet, screenshots, videos and logos.`,
+        alternates: { canonical: `/presskit/${id}/` },
         robots: id === SAMPLE_ID ? { index: false, follow: false } : undefined,
         openGraph: {
             title: `${game.title} — Press Kit | ULSOME`,

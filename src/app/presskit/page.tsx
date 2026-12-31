@@ -8,6 +8,7 @@ export const metadata: Metadata = {
     title: "Press Kit",
     description:
         "ULSOME press kit: studio factsheet, logos, contact, and press kits for each game. 媒體資料：工作室基本資料、標誌、聯絡方式與各款遊戲的媒體資料。",
+    alternates: { canonical: "/presskit/" },
     openGraph: {
         title: "Press Kit | ULSOME",
         url: "/presskit/",

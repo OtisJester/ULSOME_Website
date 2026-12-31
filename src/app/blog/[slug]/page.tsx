@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getAllPostsMeta, getAllPostSlugs, getPostBySlug } from "@/lib/blog";
+import { blogPostJsonLd, serializeJsonLd } from "@/lib/jsonLd";
 import BlogPostClient from "@/components/BlogPostClient";
 
 interface PageProps {
@@ -19,11 +20,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: post.title,
     description: post.summary || post.title,
+    alternates: { canonical: `/blog/${post.slug}/` },
     openGraph: {
       title: `${post.title} | ULSOME`,
       description: post.summary || post.title,
       type: "article",
-      url: `/blog/${post.slug}`,
+      url: `/blog/${post.slug}/`,
       publishedTime: post.date || undefined,
       tags: post.tags,
     },
@@ -41,5 +43,13 @@ export default async function BlogPostPage({ params }: PageProps) {
   const nextPost = index > 0 ? allPosts[index - 1] : null;
   const prevPost = index >= 0 && index < allPosts.length - 1 ? allPosts[index + 1] : null;
 
-  return <BlogPostClient post={post} prevPost={prevPost} nextPost={nextPost} />;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(blogPostJsonLd(post)) }}
+      />
+      <BlogPostClient post={post} prevPost={prevPost} nextPost={nextPost} />
+    </>
+  );
 }

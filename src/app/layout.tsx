@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { OG_IMAGE } from "@/lib/ogImage";
+import { serializeJsonLd, siteGraphJsonLd } from "@/lib/jsonLd";
 import { Playfair_Display, Space_Mono, Inter, Noto_Serif_TC, Noto_Sans_TC } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/lib/i18n";
@@ -40,6 +41,12 @@ const spaceMono = Space_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://ulsome.com"),
+  alternates: {
+    canonical: "/",
+    types: {
+      "application/rss+xml": "/rss.xml",
+    },
+  },
   title: {
     default: "ULSOME | Precision & Awe",
     template: "%s | ULSOME",
@@ -72,6 +79,10 @@ export default function RootLayout({
       <body
         className={`${playfair.variable} ${notoSerifTC.variable} ${inter.variable} ${notoSansTC.variable} ${spaceMono.variable} antialiased bg-background text-foreground font-sans`}
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteGraphJsonLd()) }}
+        />
         <LanguageProvider>
           {children}
         </LanguageProvider>
